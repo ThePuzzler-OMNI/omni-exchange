@@ -3,10 +3,26 @@
  * Network template kit v1 · Q-NET-ADOPT-EX 2026-08-05
  * Explicit CSS (not Tailwind-only). Desktop: text nav + always-on hamburger.
  * Sisters: omit self. Tokens: --page-max / --page-pad / --header-h from page-layout.css.
+ * Loads js/omni-kingdom-auth.js so Sign in / Sign out is in the primary nav.
  */
 (function () {
   if (window.__oeSiteChrome) return;
   window.__oeSiteChrome = true;
+
+  (function loadKingdomAuth() {
+    if (document.querySelector('script[src*="omni-kingdom-auth.js"]')) return;
+    var src = 'js/omni-kingdom-auth.js';
+    var cur = document.currentScript;
+    var from = (cur && cur.src) || (cur && cur.getAttribute && cur.getAttribute('src')) || '';
+    if (from && /site-chrome\.js($|\?)/.test(from)) {
+      src = from.replace(/site-chrome\.js(?=$|\?)/, 'omni-kingdom-auth.js');
+    }
+    var s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    s.setAttribute('data-omni-kingdom-loader', '');
+    (document.head || document.documentElement).appendChild(s);
+  })();
 
   var KIT = 'network-template-kit-v1';
   var SELF_HOST_MARKERS = ['omniexchange.org', 'omni-exchange'];
@@ -61,13 +77,14 @@
   /* Structural chrome CSS — sizes use kit tokens when page-layout.css is loaded */
   var CHROME_CSS =
     'header[data-site-chrome="ready"]{border-bottom:1px solid rgba(255,255,255,0.05);position:sticky;top:0;z-index:var(--z-header,40);background:rgba(10,15,20,0.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}' +
-    '.net-bar{max-width:var(--page-max,56rem);margin:0 auto;padding:0 var(--page-pad,1.25rem);height:var(--header-h,3.5rem);display:flex;align-items:center;justify-content:space-between;gap:0.75rem;}' +
+    '.net-bar{max-width:var(--page-max,56rem);margin:0 auto;padding:0 var(--page-pad,1.25rem);min-height:var(--header-h,3.5rem);height:auto;display:flex;align-items:center;justify-content:space-between;gap:0.75rem;}' +
     '.net-brand{display:flex;align-items:center;gap:0.75rem;min-width:0;text-decoration:none;color:#e8e4d9;}' +
     '.net-mark{width:2rem;height:2rem;border-radius:9999px;border:1px solid rgba(196,163,90,0.4);display:inline-flex;align-items:center;justify-content:center;color:#c4a35a;font-size:0.7rem;font-weight:600;letter-spacing:0.08em;flex-shrink:0;}' +
     '.net-title{font-weight:600;font-size:0.875rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
     '.net-sub{font-size:10px;color:rgba(139,154,171,0.75);text-transform:uppercase;letter-spacing:0.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
     '.net-actions{display:flex;align-items:center;gap:0.75rem;flex-shrink:0;}' +
-    '.net-nav-desktop{display:none;flex-wrap:wrap;justify-content:flex-end;gap:1.15rem;font-size:0.875rem;}' +
+    '.net-nav-desktop{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0.25rem 1.15rem;font-size:0.875rem;}' +
+    '.net-nav-desktop>a:not([data-omni-kingdom-link]){display:none;}' +
     '.net-nav-desktop a{color:rgba(139,154,171,0.85);text-decoration:none;}' +
     '.net-nav-desktop a:hover{color:#e8e4d9;}' +
     '.net-nav-toggle{display:inline-flex;width:2.5rem;height:2.5rem;align-items:center;justify-content:center;border-radius:9999px;border:1px solid rgba(196,163,90,0.35);background:transparent;color:#e8e4d9;cursor:pointer;padding:0;}' +
@@ -97,7 +114,7 @@
     '@media (prefers-reduced-motion:reduce){.kingdom-bar .kingdom-links a{transition:none;}}' +
     /* Desktop: text nav AND always-on hamburger (kit + steward) */
     '@media (min-width:768px){' +
-    '.net-nav-desktop{display:flex;}' +
+    '.net-nav-desktop>a:not([data-omni-kingdom-link]){display:inline;}' +
     '.net-nav-toggle{display:inline-flex !important;}' +
     '.net-foot-row{flex-direction:row;align-items:center;justify-content:space-between;}' +
     '}';
@@ -344,6 +361,18 @@
       });
     }
     placeCompanionDoors();
+    notifyKingdomAuth();
+  }
+
+  function notifyKingdomAuth() {
+    try {
+      document.dispatchEvent(new CustomEvent('omni-chrome-ready'));
+    } catch (err) {}
+    if (window.OmniKingdomAuth && typeof window.OmniKingdomAuth.mount === 'function') {
+      try {
+        window.OmniKingdomAuth.mount();
+      } catch (err2) {}
+    }
   }
 
   var FALLBACK_CHROME = {
@@ -409,7 +438,10 @@
 
   function boot() {
     ensureIdentity();
-    if (document.documentElement.getAttribute('data-site-chrome') === 'skip') return;
+    if (document.documentElement.getAttribute('data-site-chrome') === 'skip') {
+      notifyKingdomAuth();
+      return;
+    }
     fetch('site-registry.json', { credentials: 'same-origin' })
       .then(function (r) {
         if (!r.ok) throw new Error(String(r.status));
