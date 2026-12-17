@@ -1,0 +1,472 @@
+/**
+ * OMNI Exchange — sister side of the One Mission kingdom handoff.
+ *
+ * Hub: https://onemissionnetworkandinstitute.org
+ * Sign in:  GET  /api/kingdom/handoff/start?return=<absolute URL, no hash>
+ * Sign out: GET  /api/kingdom/handoff/signout?return=<absolute URL, no hash>
+ * Verify:   POST /api/kingdom/handoff/verify  JSON {token}  (no cookies)
+ *
+ * After a verified handoff, the display name lives in localStorage under
+ * "omni_kingdom_session" for 14 days. This is display state only.
+ * The handoff token is never stored and never logged.
+ *
+ * Loaded by js/site-chrome.js. A page that does not load site-chrome can
+ * include this file directly; it will mount into the header nav, or add
+ * an account bar when the page has no chrome.
+ */
+(function (factory) {
+  var api = factory();
+  if (typeof window !== 'undefined' && window.document) {
+    window.OmniKingdomAuth = api;
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        api.boot();
+      });
+    } else {
+      api.boot();
+    }
+  }
+  if (typeof module === 'object' && module && module.exports && typeof window === 'undefined') {
+    module.exports = api;
+  }
+})(function () {
+  'use strict';
+
+  var HUB = 'https://onemissionnetworkandinstitute.org';
+  var PROFILE_URL = HUB + '/profile.html';
+  var START_URL = HUB + '/api/kingdom/handoff/start';
+  var SIGNOUT_URL = HUB + '/api/kingdom/handoff/signout';
+  var VERIFY_URL = HUB + '/api/kingdom/handoff/verify';
+  var SESSION_KEY = 'omni_kingdom_session';
+  var SESSION_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+  var MAX_TOKEN_LEN = 4096;
+
+  var AUTH_CSS =
+    'header[data-site-chrome] .net-nav-desktop{display:flex;align-items:center;}' +
+    '@media (max-width:767px){' +
+    'header[data-site-chrome] .net-nav-desktop>a:not([data-omni-kingdom-link]){display:none;}' +
+    '}' +
+    '.omni-kingdom-auth{display:inline-flex;align-items:center;flex:0 0 auto;gap:0.15rem;white-space:nowrap;}' +
+    'a[data-omni-kingdom-link]{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;min-width:44px;padding:0 0.5rem;color:rgba(139,154,171,0.85);font:inherit;font-size:0.875rem;line-height:1.2;text-decoration:none;white-space:nowrap;flex:0 0 auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(196,163,90,0.28);}' +
+    'a[data-omni-kingdom-link]:hover{color:#e8e4d9;}' +
+    'a[data-omni-kingdom-link]:focus-visible{outline:2px solid rgba(196,163,90,0.7);outline-offset:2px;color:#e8e4d9;}' +
+    'a[data-omni-kingdom-link="name"]{max-width:6.5rem;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:#e8e4d9;}' +
+    '@media (max-width:479px){a[data-omni-kingdom-link="name"]{display:none;}}' +
+    'nav.omni-kingdom-auth-bar{display:flex;justify-content:flex-end;align-items:center;min-height:3.5rem;padding:0 1.25rem;background:rgba(10,15,20,0.92);border-bottom:1px solid rgba(255,255,255,0.05);position:sticky;top:0;z-index:40;}' +
+    'header .net-nav-desktop .omni-kingdom-auth,nav.omni-kingdom-auth-bar .omni-kingdom-auth{display:inline-flex;}';
+
+  function charsOf(s) {
+    if (typeof Array.from === 'function') return Array.from(s);
+    return String(s).split('');
+  }
+
+  function decodePart(s) {
+    try {
+      return decodeURIComponent(s);
+    } catch (e) {
+      return s;
+    }
+  }
+
+  function cleanName(name) {
+    if (typeof name !== 'string') return '';
+    var s = name.replace(/<[^>]*>/g, ' ').replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
+    var chars = charsOf(s);
+    if (chars.length > 80) s = chars.slice(0, 80).join('');
+    return s;
+  }
+
+  function cleanProv(prov) {
+    if (typeof prov !== 'string') return '';
+    var s = prov.trim().toLowerCase();
+    return /^[a-z0-9_-]{1,32}$/.test(s) ? s : '';
+  }
+
+  function firstName(name) {
+    if (typeof name !== 'string' || name.indexOf('@') !== -1) return '';
+    var s = cleanName(name);
+    if (!s) return '';
+    var part = s.split(' ')[0];
+    var chars = charsOf(part);
+    if (chars.length > 18) return chars.slice(0, 17).join('') + '\u2026';
+    return part;
+  }
+
+  function returnUrl(loc) {
+    if (!loc) return '';
+    return String(loc.origin || '') + String(loc.pathname || '') + String(loc.search || '');
+  }
+
+  function signInHref(loc) {
+    return START_URL + '?return=' + encodeURIComponent(returnUrl(loc));
+  }
+
+  function signOutHref(loc) {
+    return SIGNOUT_URL + '?return=' + encodeURIComponent(returnUrl(loc));
+  }
+
+  function hashParam(loc, name) {
+    var hash = String((loc && loc.hash) || '');
+    if (hash.charAt(0) === '#') hash = hash.slice(1);
+    if (!hash) return null;
+    var parts = hash.split('&');
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i];
+      if (!part) continue;
+      var eq = part.indexOf('=');
+      var rawKey = eq === -1 ? part : part.slice(0, eq);
+      if (decodePart(rawKey) !== name) continue;
+      if (eq === -1) return '';
+      return decodePart(part.slice(eq + 1));
+    }
+    return null;
+  }
+
+  function stripHashParams(loc, keys) {
+    var path = String((loc && loc.pathname) || '') + String((loc && loc.search) || '');
+    var hash = String((loc && loc.hash) || '');
+    if (hash.charAt(0) === '#') hash = hash.slice(1);
+    if (!hash) return path;
+    var drop = {};
+    var k;
+    for (k = 0; k < keys.length; k++) drop[keys[k]] = true;
+    var keep = [];
+    var parts = hash.split('&');
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i];
+      if (!part) continue;
+      var eq = part.indexOf('=');
+      var rawKey = eq === -1 ? part : part.slice(0, eq);
+      if (!drop[decodePart(rawKey)]) keep.push(part);
+    }
+    return keep.length ? path + '#' + keep.join('&') : path;
+  }
+
+  function clearSession(storage) {
+    if (!storage) return;
+    try {
+      storage.removeItem(SESSION_KEY);
+    } catch (e) {}
+  }
+
+  function readSession(storage, now) {
+    if (!storage) return null;
+    var raw;
+    try {
+      raw = storage.getItem(SESSION_KEY);
+    } catch (e) {
+      return null;
+    }
+    if (!raw) return null;
+    var data;
+    try {
+      data = JSON.parse(raw);
+    } catch (e2) {
+      clearSession(storage);
+      return null;
+    }
+    if (!data || typeof data !== 'object') {
+      clearSession(storage);
+      return null;
+    }
+    var exp = Number(data.exp_local);
+    var t = typeof now === 'number' ? now : Date.now();
+    if (!isFinite(exp) || exp <= t) {
+      clearSession(storage);
+      return null;
+    }
+    return {
+      name: typeof data.name === 'string' ? data.name : '',
+      prov: typeof data.prov === 'string' ? data.prov : '',
+      exp_local: exp,
+    };
+  }
+
+  function writeSession(storage, fields, now) {
+    if (!storage || !fields) return null;
+    var t = typeof now === 'number' ? now : Date.now();
+    var session = {
+      name: cleanName(fields.name),
+      prov: cleanProv(fields.prov),
+      exp_local: t + SESSION_TTL_MS,
+    };
+    try {
+      storage.setItem(SESSION_KEY, JSON.stringify(session));
+    } catch (e) {
+      return null;
+    }
+    return session;
+  }
+
+  function consumeHandoff(env) {
+    env = env || {};
+    var loc = env.location;
+    if (!loc) return Promise.resolve({ status: 'none' });
+    var token = hashParam(loc, 'omni_handoff');
+    var error = hashParam(loc, 'omni_handoff_error');
+    if (token == null && error == null) return Promise.resolve({ status: 'none' });
+    if (typeof env.replaceUrl === 'function') {
+      try {
+        env.replaceUrl(stripHashParams(loc, ['omni_handoff', 'omni_handoff_error']));
+      } catch (e) {}
+    }
+    if (!token) return Promise.resolve({ status: 'error' });
+    if (token.length > MAX_TOKEN_LEN || typeof env.fetch !== 'function') {
+      return Promise.resolve({ status: 'rejected' });
+    }
+    return env
+      .fetch(VERIFY_URL, {
+        method: 'POST',
+        mode: 'cors',
+        cache: 'no-store',
+        credentials: 'omit',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({ token: token }),
+      })
+      .then(
+        function (res) {
+          var parsed = res && typeof res.json === 'function' ? res.json() : null;
+          return Promise.resolve(parsed).then(
+            function (data) {
+              return { res: res, data: data };
+            },
+            function () {
+              return { res: res, data: null };
+            }
+          );
+        },
+        function () {
+          return { failed: true };
+        }
+      )
+      .then(function (out) {
+        if (!out || out.failed) return { status: 'unreachable' };
+        var res = out.res;
+        var data = out.data;
+        if (res && res.ok && data && data.ok === true) {
+          var saved = writeSession(env.storage, { name: data.name, prov: data.prov }, env.now);
+          return saved ? { status: 'signed-in' } : { status: 'rejected' };
+        }
+        return { status: 'rejected' };
+      });
+  }
+
+  function hasClass(el, name) {
+    if (!el) return false;
+    var c = el.className;
+    if (c && typeof c === 'object' && typeof c.baseVal === 'string') c = c.baseVal;
+    return (' ' + String(c || '').replace(/\s+/g, ' ') + ' ').indexOf(' ' + name + ' ') !== -1;
+  }
+
+  function chromeWillFill(doc) {
+    if (!doc || typeof doc.querySelector !== 'function') return false;
+    if (!doc.querySelector('script[src*="site-chrome.js"]')) return false;
+    var root = doc.documentElement;
+    if (root && root.getAttribute && root.getAttribute('data-site-chrome') === 'skip') return false;
+    return true;
+  }
+
+  function createAccountBar(doc, parent) {
+    var bar = doc.createElement('nav');
+    bar.className = 'omni-kingdom-auth-bar';
+    bar.setAttribute('aria-label', 'Account');
+    var host = parent || doc.body;
+    if (!host) return bar;
+    if (host.firstChild) host.insertBefore(bar, host.firstChild);
+    else host.appendChild(bar);
+    return bar;
+  }
+
+  function findHost(doc) {
+    if (!doc || typeof doc.querySelector !== 'function') return null;
+    var primary = doc.querySelector('header .net-nav-desktop');
+    if (primary) return primary;
+    var header = doc.querySelector('header');
+    if (header && header.hasAttribute && header.hasAttribute('data-site-chrome')) {
+      var state = header.getAttribute('data-site-chrome');
+      if (state !== 'ready' && state !== 'skip' && chromeWillFill(doc)) return null;
+    } else if (!header && chromeWillFill(doc)) {
+      return null;
+    }
+    if (header && header.querySelectorAll) {
+      var navs = header.querySelectorAll('nav');
+      for (var i = 0; i < navs.length; i++) {
+        if (hasClass(navs[i], 'kingdom-bar') || hasClass(navs[i], 'omni-kingdom-auth-bar')) continue;
+        return navs[i];
+      }
+    }
+    var existing = doc.querySelector('nav.omni-kingdom-auth-bar');
+    if (existing) return existing;
+    if (header) return createAccountBar(doc, header);
+    if (!doc.body) return null;
+    return createAccountBar(doc, null);
+  }
+
+  function clearChildren(el) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+  }
+
+  function paint(doc, options) {
+    options = options || {};
+    var loc = options.location;
+    if (!doc || !loc) return null;
+    var host = findHost(doc);
+    if (!host) return null;
+    var storage = options.storage || null;
+    var session;
+    if (Object.prototype.hasOwnProperty.call(options, 'session')) session = options.session;
+    else session = readSession(storage);
+    if (!session || typeof session !== 'object') session = null;
+
+    var box = null;
+    var all = doc.querySelectorAll ? doc.querySelectorAll('[data-omni-kingdom-auth]') : [];
+    for (var i = 0; i < all.length; i++) {
+      if (!hasClass(all[i], 'omni-kingdom-auth')) continue;
+      if (all[i].parentNode === host && !box) box = all[i];
+      else if (all[i].parentNode) all[i].parentNode.removeChild(all[i]);
+    }
+    if (!box) {
+      box = doc.createElement('span');
+      box.className = 'omni-kingdom-auth';
+      box.setAttribute('data-omni-kingdom-auth', '');
+      host.appendChild(box);
+    }
+    clearChildren(box);
+
+    if (session) {
+      var full = cleanName(session.name);
+      var shortName = firstName(full);
+      if (shortName) {
+        var nameA = doc.createElement('a');
+        nameA.setAttribute('data-omni-kingdom-link', 'name');
+        nameA.className = 'omni-kingdom-name';
+        nameA.href = PROFILE_URL;
+        nameA.textContent = shortName;
+        if (full && full !== shortName) nameA.setAttribute('title', full);
+        box.appendChild(nameA);
+      }
+      var out = doc.createElement('a');
+      out.setAttribute('data-omni-kingdom-link', 'out');
+      out.href = signOutHref(loc);
+      out.textContent = 'Sign out';
+      out.addEventListener('click', function () {
+        clearSession(storage);
+      });
+      box.appendChild(out);
+    } else {
+      var inn = doc.createElement('a');
+      inn.setAttribute('data-omni-kingdom-link', 'in');
+      inn.href = signInHref(loc);
+      inn.textContent = 'Sign in';
+      box.appendChild(inn);
+    }
+    return box;
+  }
+
+  function ensureCss(doc) {
+    if (!doc || !doc.head || typeof doc.getElementById !== 'function') return;
+    if (doc.getElementById('omni-kingdom-auth-css')) return;
+    var style = doc.createElement('style');
+    style.id = 'omni-kingdom-auth-css';
+    style.setAttribute('id', 'omni-kingdom-auth-css');
+    style.textContent = AUTH_CSS;
+    doc.head.appendChild(style);
+  }
+
+  function browserStorage() {
+    try {
+      return window.localStorage;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function browserEnv() {
+    return {
+      location: window.location,
+      storage: browserStorage(),
+      fetch: typeof window.fetch === 'function' ? window.fetch.bind(window) : null,
+      replaceUrl: function (next) {
+        try {
+          history.replaceState(null, '', next);
+        } catch (e) {}
+      },
+    };
+  }
+
+  function mount() {
+    if (typeof document === 'undefined') return null;
+    ensureCss(document);
+    return paint(document, { location: window.location, storage: browserStorage() });
+  }
+
+  function watch() {
+    if (watch.started || typeof MutationObserver !== 'function' || !document.body) return;
+    watch.started = true;
+    var obs = new MutationObserver(function () {
+      var host = document.querySelector('header .net-nav-desktop');
+      if (host && !host.querySelector('[data-omni-kingdom-auth]')) mount();
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+
+  function start() {
+    mount();
+    var pending = consumeHandoff(browserEnv());
+    if (pending && typeof pending.then === 'function') {
+      pending.then(
+        function () {
+          mount();
+        },
+        function () {
+          mount();
+        }
+      );
+    }
+    document.addEventListener('omni-chrome-ready', function () {
+      mount();
+    });
+    watch();
+  }
+
+  function boot() {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return;
+    if (window.__omniKingdomAuthBooted) {
+      mount();
+      return;
+    }
+    window.__omniKingdomAuthBooted = true;
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', start);
+      return;
+    }
+    start();
+  }
+
+  return {
+    HUB: HUB,
+    PROFILE_URL: PROFILE_URL,
+    START_URL: START_URL,
+    SIGNOUT_URL: SIGNOUT_URL,
+    VERIFY_URL: VERIFY_URL,
+    SESSION_KEY: SESSION_KEY,
+    SESSION_TTL_MS: SESSION_TTL_MS,
+    returnUrl: returnUrl,
+    signInHref: signInHref,
+    signOutHref: signOutHref,
+    hashParam: hashParam,
+    stripHashParams: stripHashParams,
+    firstName: firstName,
+    readSession: readSession,
+    writeSession: writeSession,
+    clearSession: clearSession,
+    consumeHandoff: consumeHandoff,
+    findHost: findHost,
+    paint: paint,
+    mount: mount,
+    boot: boot,
+  };
+});
