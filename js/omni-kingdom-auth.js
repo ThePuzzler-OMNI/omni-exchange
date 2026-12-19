@@ -4,7 +4,9 @@
  * Hub: https://onemissionnetworkandinstitute.org
  * Sign in:  GET  /api/kingdom/handoff/start?return=<absolute URL, no hash>
  * Sign out: GET  /api/kingdom/handoff/signout?return=<absolute URL, no hash>
- * Verify:   POST /api/kingdom/handoff/verify  JSON {token}  (no cookies)
+ * Verify:   POST /api/kingdom/handoff/verify  JSON {token} as text/plain  (no cookies)
+ *           text/plain keeps the browser on a CORS simple request. Azure Static
+ *           Web Apps strips CORS headers on OPTIONS preflights to this path.
  *
  * After a verified handoff, the display name lives in localStorage under
  * "omni_kingdom_session" for 14 days. This is display state only.
@@ -221,7 +223,7 @@
         cache: 'no-store',
         credentials: 'omit',
         headers: {
-          'Content-Type': 'application/json',
+          'Content-Type': 'text/plain',
           Accept: 'application/json',
         },
         body: JSON.stringify({ token: token }),

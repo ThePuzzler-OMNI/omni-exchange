@@ -351,6 +351,8 @@ test('verify stores a display session, strips the hash, and does not keep the to
   assert.equal(seen.opts.credentials, 'omit');
   assert.equal(seen.opts.mode, 'cors');
   assert.equal(seen.opts.cache, 'no-store');
+  assert.equal(seen.opts.headers['Content-Type'], 'text/plain');
+  assert.equal(seen.opts.headers.Accept, 'application/json');
   assert.deepEqual(JSON.parse(seen.opts.body), { token: 'sekret-token' });
   const raw = storage.getItem(auth.SESSION_KEY);
   assert.equal(raw.includes('sekret-token'), false);
