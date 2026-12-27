@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steward ledger · OMNI Exchange</title>
+  <meta name="description" content="Private steward ledger preview for OMNI Exchange. Off unless the local review flag is on." />
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="canonical" href="https://omniexchange.org/ledger.html" />
+  <link rel="me" href="https://x.com/omni_puzzler" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/page-layout.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#0a0f14', parchment: '#e8e4d9', mark: '#0ea5e9',
+            hive: '#c4a35a', leaf: '#6b8f71', mist: '#8b9aab',
+          },
+          fontFamily: {
+            display: ['\"Cormorant Garamond\"', 'Georgia', 'serif'],
+            sans: ['\"DM Sans\"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'DM Sans', system-ui, sans-serif; background: #0a0f14; color: #e8e4d9; min-height: 100vh; }
+    .font-display { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .panel { background: rgba(14, 20, 26, 0.85); border: 1px solid rgba(196, 163, 90, 0.12); }
+    .rule { height: 1px; background: linear-gradient(90deg, transparent, rgba(196, 163, 90, 0.35), transparent); }
+    a.gloss { color: #c4a35a; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(196, 163, 90, 0.4); }
+    a.gloss:hover { color: #e8e4d9; text-decoration-color: rgba(196, 163, 90, 0.8); }
+    .omp-hidden { display: none !important; }
+  </style>
+  <script src="js/membership-preview-flag.js"></script>
+</head>
+<body class="antialiased">
+  <header data-site-chrome></header>
+  <section class="max-w-4xl mx-auto px-5 pt-16 md:pt-20 pb-8 omp-hidden" data-preview-gated>
+    <p class="text-hive text-[11px] uppercase tracking-[0.3em] mb-4">Private · steward</p>
+    <h1 class="font-display text-4xl md:text-5xl font-semibold tracking-tight text-parchment leading-[1.1] max-w-3xl">
+      Steward ledger preview.
+    </h1>
+    <p class="mt-5 text-mist max-w-2xl leading-relaxed">
+      Double-entry sample books for subscription inflows, payments, fees, Azure / xAI / Twilio costs,
+      usage, rounding, free-level status, OMNI tracking units, and reconciliation exceptions.
+      Posted entries are not edited. This is not a bank, DEX, or public token.
+    </p>
+    <div class="rule max-w-md my-8"></div>
+  </section>
+  <section class="max-w-4xl mx-auto px-5 pb-16">
+    <div id="membership-ledger"></div>
+  </section>
+  <footer data-site-chrome></footer>
+  <script src="js/site-chrome.js" defer></script>
+  <script src="js/membership-preview.js" defer></script>
+</body>
+</html>

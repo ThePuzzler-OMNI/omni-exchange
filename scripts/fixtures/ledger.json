@@ -1,0 +1,3772 @@
+{
+  "ok": true,
+  "sample": true,
+  "chart_of_accounts": {
+    "1010": {
+      "name": "Stripe clearing",
+      "type": "asset"
+    },
+    "1020": {
+      "name": "Bank, Stripe payouts",
+      "type": "asset"
+    },
+    "2010": {
+      "name": "Provider payables",
+      "type": "liability"
+    },
+    "2310": {
+      "name": "Deferred membership revenue",
+      "type": "liability"
+    },
+    "2320": {
+      "name": "Prepaid usage credits",
+      "type": "liability"
+    },
+    "4010": {
+      "name": "Membership revenue",
+      "type": "income"
+    },
+    "4020": {
+      "name": "Usage revenue",
+      "type": "income"
+    },
+    "4030": {
+      "name": "Rounding recovery",
+      "type": "income"
+    },
+    "5010": {
+      "name": "AI usage, Azure",
+      "type": "expense"
+    },
+    "5020": {
+      "name": "AI usage, xAI",
+      "type": "expense"
+    },
+    "5030": {
+      "name": "SMS and voice, Twilio",
+      "type": "expense"
+    },
+    "5040": {
+      "name": "Platform infrastructure",
+      "type": "expense"
+    },
+    "5090": {
+      "name": "Promotional grants",
+      "type": "expense"
+    },
+    "6010": {
+      "name": "Stripe fees",
+      "type": "expense"
+    },
+    "9010": {
+      "name": "Free allowance grants (memo)",
+      "type": "memo"
+    },
+    "9011": {
+      "name": "Free allowance outstanding (memo)",
+      "type": "memo"
+    },
+    "9020": {
+      "name": "OMNI tracking units (memo)",
+      "type": "memo"
+    },
+    "9021": {
+      "name": "OMNI tracking offset (memo)",
+      "type": "memo"
+    }
+  },
+  "trial_balance": {
+    "balanced": true,
+    "total_debit_cents": 12648,
+    "total_credit_cents": 12648,
+    "unbalanced_entries": [],
+    "accounts": [
+      {
+        "account": "1010",
+        "name": "Stripe clearing",
+        "type": "asset",
+        "debit_cents": 4400,
+        "credit_cents": 569,
+        "net_cents": 3831
+      },
+      {
+        "account": "1020",
+        "name": "Bank, Stripe payouts",
+        "type": "asset",
+        "debit_cents": 0,
+        "credit_cents": 0,
+        "net_cents": 0
+      },
+      {
+        "account": "2010",
+        "name": "Provider payables",
+        "type": "liability",
+        "debit_cents": 0,
+        "credit_cents": 87,
+        "net_cents": -87
+      },
+      {
+        "account": "2310",
+        "name": "Deferred membership revenue",
+        "type": "liability",
+        "debit_cents": 400,
+        "credit_cents": 3400,
+        "net_cents": -3000
+      },
+      {
+        "account": "2320",
+        "name": "Prepaid usage credits",
+        "type": "liability",
+        "debit_cents": 5,
+        "credit_cents": 3500,
+        "net_cents": -3495
+      },
+      {
+        "account": "4010",
+        "name": "Membership revenue",
+        "type": "income",
+        "debit_cents": 0,
+        "credit_cents": 200,
+        "net_cents": -200
+      },
+      {
+        "account": "4020",
+        "name": "Usage revenue",
+        "type": "income",
+        "debit_cents": 0,
+        "credit_cents": 5,
+        "net_cents": -5
+      },
+      {
+        "account": "4030",
+        "name": "Rounding recovery",
+        "type": "income",
+        "debit_cents": 0,
+        "credit_cents": 0,
+        "net_cents": 0
+      },
+      {
+        "account": "5010",
+        "name": "AI usage, Azure",
+        "type": "expense",
+        "debit_cents": 84,
+        "credit_cents": 0,
+        "net_cents": 84
+      },
+      {
+        "account": "5020",
+        "name": "AI usage, xAI",
+        "type": "expense",
+        "debit_cents": 2,
+        "credit_cents": 0,
+        "net_cents": 2
+      },
+      {
+        "account": "5030",
+        "name": "SMS and voice, Twilio",
+        "type": "expense",
+        "debit_cents": 1,
+        "credit_cents": 0,
+        "net_cents": 1
+      },
+      {
+        "account": "5040",
+        "name": "Platform infrastructure",
+        "type": "expense",
+        "debit_cents": 0,
+        "credit_cents": 0,
+        "net_cents": 0
+      },
+      {
+        "account": "5090",
+        "name": "Promotional grants",
+        "type": "expense",
+        "debit_cents": 2500,
+        "credit_cents": 0,
+        "net_cents": 2500
+      },
+      {
+        "account": "6010",
+        "name": "Stripe fees",
+        "type": "expense",
+        "debit_cents": 369,
+        "credit_cents": 0,
+        "net_cents": 369
+      },
+      {
+        "account": "9010",
+        "name": "Free allowance grants (memo)",
+        "type": "memo",
+        "debit_cents": 100,
+        "credit_cents": 82,
+        "net_cents": 18
+      },
+      {
+        "account": "9011",
+        "name": "Free allowance outstanding (memo)",
+        "type": "memo",
+        "debit_cents": 82,
+        "credit_cents": 100,
+        "net_cents": -18
+      },
+      {
+        "account": "9020",
+        "name": "OMNI tracking units (memo)",
+        "type": "memo",
+        "debit_cents": 4705,
+        "credit_cents": 0,
+        "net_cents": 4705
+      },
+      {
+        "account": "9021",
+        "name": "OMNI tracking offset (memo)",
+        "type": "memo",
+        "debit_cents": 0,
+        "credit_cents": 4705,
+        "net_cents": -4705
+      }
+    ],
+    "sample": true
+  },
+  "subscription_inflows": [
+    {
+      "entry_id": "je_000014",
+      "seq": 14,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_inflow",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_ben",
+      "event_id": "evt_preview_ben_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 400,
+      "credit_cents": 400,
+      "omni_units": "2.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000020",
+      "seq": 20,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_renewal",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_ben",
+      "event_id": "evt_preview_ben_renewal",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 400,
+      "credit_cents": 400,
+      "omni_units": "2.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000022",
+      "seq": 22,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_inflow",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_cara",
+      "event_id": "evt_preview_cara_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 400,
+      "credit_cents": 400,
+      "omni_units": "2.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000025",
+      "seq": 25,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_renewal",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_cara",
+      "event_id": "evt_preview_cara_annual",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 2200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 2200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 2200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 2200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 4400,
+      "credit_cents": 4400,
+      "omni_units": "22.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000031",
+      "seq": 31,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_inflow",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_erin",
+      "event_id": "evt_preview_erin_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 400,
+      "credit_cents": 400,
+      "omni_units": "2.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000034",
+      "seq": 34,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_inflow",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_finn",
+      "event_id": "evt_preview_finn_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 400,
+      "credit_cents": 400,
+      "omni_units": "2.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000037",
+      "seq": 37,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_inflow",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_gia",
+      "event_id": "evt_preview_gia_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 400,
+      "credit_cents": 400,
+      "omni_units": "2.00",
+      "sample": true
+    }
+  ],
+  "payments_and_topups": [
+    {
+      "entry_id": "je_000014",
+      "seq": 14,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_inflow",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_ben",
+      "event_id": "evt_preview_ben_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 400,
+      "credit_cents": 400,
+      "omni_units": "2.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000020",
+      "seq": 20,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_renewal",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_ben",
+      "event_id": "evt_preview_ben_renewal",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 400,
+      "credit_cents": 400,
+      "omni_units": "2.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000022",
+      "seq": 22,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_inflow",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_cara",
+      "event_id": "evt_preview_cara_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 400,
+      "credit_cents": 400,
+      "omni_units": "2.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000025",
+      "seq": 25,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_renewal",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_cara",
+      "event_id": "evt_preview_cara_annual",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 2200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 2200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 2200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 2200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 4400,
+      "credit_cents": 4400,
+      "omni_units": "22.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000027",
+      "seq": 27,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "payg_topup",
+      "memo": "Sample pay-as-you-go top-up",
+      "member_id": "prev_drew",
+      "event_id": "evt_preview_drew_payg",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 1000,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2320",
+          "account_name": "Prepaid usage credits",
+          "debit_cents": 0,
+          "credit_cents": 1000,
+          "memo": "prepaid usage credits"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 1000,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 1000,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 2000,
+      "credit_cents": 2000,
+      "omni_units": "10.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000031",
+      "seq": 31,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_inflow",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_erin",
+      "event_id": "evt_preview_erin_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 400,
+      "credit_cents": 400,
+      "omni_units": "2.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000034",
+      "seq": 34,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_inflow",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_finn",
+      "event_id": "evt_preview_finn_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 400,
+      "credit_cents": 400,
+      "omni_units": "2.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000037",
+      "seq": 37,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_inflow",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_gia",
+      "event_id": "evt_preview_gia_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 400,
+      "credit_cents": 400,
+      "omni_units": "2.00",
+      "sample": true
+    }
+  ],
+  "fees": [
+    {
+      "entry_id": "je_000015",
+      "seq": 15,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "stripe_fee",
+      "memo": "Sample Stripe fee",
+      "member_id": "prev_ben",
+      "event_id": "evt_preview_ben_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "6010",
+          "account_name": "Stripe fees",
+          "debit_cents": 36,
+          "credit_cents": 0,
+          "memo": "Stripe fees"
+        },
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 0,
+          "credit_cents": 36,
+          "memo": "Stripe clearing"
+        }
+      ],
+      "debit_cents": 36,
+      "credit_cents": 36,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000021",
+      "seq": 21,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "stripe_fee",
+      "memo": "Sample Stripe fee",
+      "member_id": "prev_ben",
+      "event_id": "evt_preview_ben_renewal",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "6010",
+          "account_name": "Stripe fees",
+          "debit_cents": 36,
+          "credit_cents": 0,
+          "memo": "Stripe fees"
+        },
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 0,
+          "credit_cents": 36,
+          "memo": "Stripe clearing"
+        }
+      ],
+      "debit_cents": 36,
+      "credit_cents": 36,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000023",
+      "seq": 23,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "stripe_fee",
+      "memo": "Sample Stripe fee",
+      "member_id": "prev_cara",
+      "event_id": "evt_preview_cara_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "6010",
+          "account_name": "Stripe fees",
+          "debit_cents": 36,
+          "credit_cents": 0,
+          "memo": "Stripe fees"
+        },
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 0,
+          "credit_cents": 36,
+          "memo": "Stripe clearing"
+        }
+      ],
+      "debit_cents": 36,
+      "credit_cents": 36,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000026",
+      "seq": 26,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "stripe_fee",
+      "memo": "Sample Stripe fee",
+      "member_id": "prev_cara",
+      "event_id": "evt_preview_cara_annual",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "6010",
+          "account_name": "Stripe fees",
+          "debit_cents": 94,
+          "credit_cents": 0,
+          "memo": "Stripe fees"
+        },
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 0,
+          "credit_cents": 94,
+          "memo": "Stripe clearing"
+        }
+      ],
+      "debit_cents": 94,
+      "credit_cents": 94,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000028",
+      "seq": 28,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "stripe_fee",
+      "memo": "Sample Stripe fee",
+      "member_id": "prev_drew",
+      "event_id": "evt_preview_drew_payg",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "6010",
+          "account_name": "Stripe fees",
+          "debit_cents": 59,
+          "credit_cents": 0,
+          "memo": "Stripe fees"
+        },
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 0,
+          "credit_cents": 59,
+          "memo": "Stripe clearing"
+        }
+      ],
+      "debit_cents": 59,
+      "credit_cents": 59,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000032",
+      "seq": 32,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "stripe_fee",
+      "memo": "Sample Stripe fee",
+      "member_id": "prev_erin",
+      "event_id": "evt_preview_erin_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "6010",
+          "account_name": "Stripe fees",
+          "debit_cents": 36,
+          "credit_cents": 0,
+          "memo": "Stripe fees"
+        },
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 0,
+          "credit_cents": 36,
+          "memo": "Stripe clearing"
+        }
+      ],
+      "debit_cents": 36,
+      "credit_cents": 36,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000035",
+      "seq": 35,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "stripe_fee",
+      "memo": "Sample Stripe fee",
+      "member_id": "prev_finn",
+      "event_id": "evt_preview_finn_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "6010",
+          "account_name": "Stripe fees",
+          "debit_cents": 36,
+          "credit_cents": 0,
+          "memo": "Stripe fees"
+        },
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 0,
+          "credit_cents": 36,
+          "memo": "Stripe clearing"
+        }
+      ],
+      "debit_cents": 36,
+      "credit_cents": 36,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000038",
+      "seq": 38,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "stripe_fee",
+      "memo": "Sample Stripe fee",
+      "member_id": "prev_gia",
+      "event_id": "evt_preview_gia_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "6010",
+          "account_name": "Stripe fees",
+          "debit_cents": 36,
+          "credit_cents": 0,
+          "memo": "Stripe fees"
+        },
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 0,
+          "credit_cents": 36,
+          "memo": "Stripe clearing"
+        }
+      ],
+      "debit_cents": 36,
+      "credit_cents": 36,
+      "omni_units": "0.00",
+      "sample": true
+    }
+  ],
+  "costs_by_provider": {
+    "azure_measured_cents": 84,
+    "xai_measured_cents": 2,
+    "twilio_measured_cents": 1,
+    "entries": [
+      {
+        "entry_id": "je_000003",
+        "seq": 3,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "provider_cost",
+        "memo": "Actual provider cost (xai) recorded separately from member charge",
+        "member_id": "prev_ada",
+        "event_id": null,
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "5020",
+            "account_name": "AI usage, xAI",
+            "debit_cents": 1,
+            "credit_cents": 0,
+            "memo": "xai measured cost"
+          },
+          {
+            "account": "2010",
+            "account_name": "Provider payables",
+            "debit_cents": 0,
+            "credit_cents": 1,
+            "memo": "provider payable"
+          }
+        ],
+        "debit_cents": 1,
+        "credit_cents": 1,
+        "omni_units": "0.00",
+        "sample": true
+      },
+      {
+        "entry_id": "je_000005",
+        "seq": 5,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "provider_cost",
+        "memo": "Actual provider cost (twilio) recorded separately from member charge",
+        "member_id": "prev_ada",
+        "event_id": null,
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "5030",
+            "account_name": "SMS and voice, Twilio",
+            "debit_cents": 1,
+            "credit_cents": 0,
+            "memo": "twilio measured cost"
+          },
+          {
+            "account": "2010",
+            "account_name": "Provider payables",
+            "debit_cents": 0,
+            "credit_cents": 1,
+            "memo": "provider payable"
+          }
+        ],
+        "debit_cents": 1,
+        "credit_cents": 1,
+        "omni_units": "0.00",
+        "sample": true
+      },
+      {
+        "entry_id": "je_000007",
+        "seq": 7,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "provider_cost",
+        "memo": "Actual provider cost (azure) recorded separately from member charge",
+        "member_id": "prev_ada",
+        "event_id": null,
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "5010",
+            "account_name": "AI usage, Azure",
+            "debit_cents": 20,
+            "credit_cents": 0,
+            "memo": "azure measured cost"
+          },
+          {
+            "account": "2010",
+            "account_name": "Provider payables",
+            "debit_cents": 0,
+            "credit_cents": 20,
+            "memo": "provider payable"
+          }
+        ],
+        "debit_cents": 20,
+        "credit_cents": 20,
+        "omni_units": "0.00",
+        "sample": true
+      },
+      {
+        "entry_id": "je_000009",
+        "seq": 9,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "provider_cost",
+        "memo": "Actual provider cost (azure) recorded separately from member charge",
+        "member_id": "prev_ada",
+        "event_id": null,
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "5010",
+            "account_name": "AI usage, Azure",
+            "debit_cents": 20,
+            "credit_cents": 0,
+            "memo": "azure measured cost"
+          },
+          {
+            "account": "2010",
+            "account_name": "Provider payables",
+            "debit_cents": 0,
+            "credit_cents": 20,
+            "memo": "provider payable"
+          }
+        ],
+        "debit_cents": 20,
+        "credit_cents": 20,
+        "omni_units": "0.00",
+        "sample": true
+      },
+      {
+        "entry_id": "je_000011",
+        "seq": 11,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "provider_cost",
+        "memo": "Actual provider cost (azure) recorded separately from member charge",
+        "member_id": "prev_ada",
+        "event_id": null,
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "5010",
+            "account_name": "AI usage, Azure",
+            "debit_cents": 20,
+            "credit_cents": 0,
+            "memo": "azure measured cost"
+          },
+          {
+            "account": "2010",
+            "account_name": "Provider payables",
+            "debit_cents": 0,
+            "credit_cents": 20,
+            "memo": "provider payable"
+          }
+        ],
+        "debit_cents": 20,
+        "credit_cents": 20,
+        "omni_units": "0.00",
+        "sample": true
+      },
+      {
+        "entry_id": "je_000013",
+        "seq": 13,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "provider_cost",
+        "memo": "Actual provider cost (azure) recorded separately from member charge",
+        "member_id": "prev_ada",
+        "event_id": null,
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "5010",
+            "account_name": "AI usage, Azure",
+            "debit_cents": 20,
+            "credit_cents": 0,
+            "memo": "azure measured cost"
+          },
+          {
+            "account": "2010",
+            "account_name": "Provider payables",
+            "debit_cents": 0,
+            "credit_cents": 20,
+            "memo": "provider payable"
+          }
+        ],
+        "debit_cents": 20,
+        "credit_cents": 20,
+        "omni_units": "0.00",
+        "sample": true
+      },
+      {
+        "entry_id": "je_000019",
+        "seq": 19,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "provider_cost",
+        "memo": "Actual provider cost (xai) recorded separately from member charge",
+        "member_id": "prev_ben",
+        "event_id": null,
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "5020",
+            "account_name": "AI usage, xAI",
+            "debit_cents": 1,
+            "credit_cents": 0,
+            "memo": "xai measured cost"
+          },
+          {
+            "account": "2010",
+            "account_name": "Provider payables",
+            "debit_cents": 0,
+            "credit_cents": 1,
+            "memo": "provider payable"
+          }
+        ],
+        "debit_cents": 1,
+        "credit_cents": 1,
+        "omni_units": "0.00",
+        "sample": true
+      },
+      {
+        "entry_id": "je_000030",
+        "seq": 30,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "provider_cost",
+        "memo": "Actual provider cost (azure) recorded separately from member charge",
+        "member_id": "prev_drew",
+        "event_id": null,
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "5010",
+            "account_name": "AI usage, Azure",
+            "debit_cents": 4,
+            "credit_cents": 0,
+            "memo": "azure measured cost"
+          },
+          {
+            "account": "2010",
+            "account_name": "Provider payables",
+            "debit_cents": 0,
+            "credit_cents": 4,
+            "memo": "provider payable"
+          }
+        ],
+        "debit_cents": 4,
+        "credit_cents": 4,
+        "omni_units": "0.00",
+        "sample": true
+      }
+    ]
+  },
+  "usage": [
+    {
+      "id": "use_97519265c5ea",
+      "at": "2026-12-27T06:24:44Z",
+      "member_id": "prev_ada",
+      "kind": "chat",
+      "quantity": 1,
+      "provider": "xai",
+      "credits": 1.0,
+      "measured_cost_usd": "0.0020",
+      "measured_cost_cents": 1,
+      "rounding_cents": 0,
+      "equivalent_cost_cents": 1,
+      "equivalent_cost_usd": "0.01",
+      "estimated": true,
+      "funding": "free_allowance",
+      "sample": true
+    },
+    {
+      "id": "use_4cedca173951",
+      "at": "2026-12-27T06:24:44Z",
+      "member_id": "prev_ada",
+      "kind": "sms_segment",
+      "quantity": 1,
+      "provider": "twilio",
+      "credits": 1.0,
+      "measured_cost_usd": "0.0079",
+      "measured_cost_cents": 1,
+      "rounding_cents": 0,
+      "equivalent_cost_cents": 1,
+      "equivalent_cost_usd": "0.01",
+      "estimated": true,
+      "funding": "free_allowance",
+      "sample": true
+    },
+    {
+      "id": "use_94fe9077686c",
+      "at": "2026-12-27T06:24:44Z",
+      "member_id": "prev_ada",
+      "kind": "video",
+      "quantity": 1,
+      "provider": "azure",
+      "credits": 25.0,
+      "measured_cost_usd": "0.2000",
+      "measured_cost_cents": 20,
+      "rounding_cents": 0,
+      "equivalent_cost_cents": 20,
+      "equivalent_cost_usd": "0.20",
+      "estimated": true,
+      "funding": "free_allowance",
+      "sample": true
+    },
+    {
+      "id": "use_fdfaac99ca39",
+      "at": "2026-12-27T06:24:44Z",
+      "member_id": "prev_ada",
+      "kind": "video",
+      "quantity": 1,
+      "provider": "azure",
+      "credits": 25.0,
+      "measured_cost_usd": "0.2000",
+      "measured_cost_cents": 20,
+      "rounding_cents": 0,
+      "equivalent_cost_cents": 20,
+      "equivalent_cost_usd": "0.20",
+      "estimated": true,
+      "funding": "free_allowance",
+      "sample": true
+    },
+    {
+      "id": "use_ad1e2719b3a9",
+      "at": "2026-12-27T06:24:44Z",
+      "member_id": "prev_ada",
+      "kind": "video",
+      "quantity": 1,
+      "provider": "azure",
+      "credits": 25.0,
+      "measured_cost_usd": "0.2000",
+      "measured_cost_cents": 20,
+      "rounding_cents": 0,
+      "equivalent_cost_cents": 20,
+      "equivalent_cost_usd": "0.20",
+      "estimated": true,
+      "funding": "free_allowance",
+      "sample": true
+    },
+    {
+      "id": "use_995a215aa041",
+      "at": "2026-12-27T06:24:44Z",
+      "member_id": "prev_ada",
+      "kind": "video",
+      "quantity": 1,
+      "provider": "azure",
+      "credits": 25.0,
+      "measured_cost_usd": "0.2000",
+      "measured_cost_cents": 20,
+      "rounding_cents": 0,
+      "equivalent_cost_cents": 20,
+      "equivalent_cost_usd": "0.20",
+      "estimated": true,
+      "funding": "free_allowance",
+      "sample": true
+    },
+    {
+      "id": "use_4c17463b2466",
+      "at": "2026-12-27T06:24:44Z",
+      "member_id": "prev_ben",
+      "kind": "chat",
+      "quantity": 1,
+      "provider": "xai",
+      "credits": 1.0,
+      "measured_cost_usd": "0.0020",
+      "measured_cost_cents": 1,
+      "rounding_cents": 0,
+      "equivalent_cost_cents": 1,
+      "equivalent_cost_usd": "0.01",
+      "estimated": true,
+      "funding": "prepaid",
+      "sample": true
+    },
+    {
+      "id": "use_42caa61b6ae8",
+      "at": "2026-12-27T06:24:44Z",
+      "member_id": "prev_drew",
+      "kind": "image",
+      "quantity": 1,
+      "provider": "azure",
+      "credits": 5.0,
+      "measured_cost_usd": "0.0400",
+      "measured_cost_cents": 4,
+      "rounding_cents": 0,
+      "equivalent_cost_cents": 4,
+      "equivalent_cost_usd": "0.04",
+      "estimated": true,
+      "funding": "prepaid",
+      "sample": true
+    }
+  ],
+  "rounding": {
+    "rounding_cents": 0,
+    "entries": [
+      {
+        "entry_id": "je_000018",
+        "seq": 18,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "usage_charge",
+        "memo": "Prepaid usage charge at rounded-up equivalent cost",
+        "member_id": "prev_ben",
+        "event_id": null,
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "2320",
+            "account_name": "Prepaid usage credits",
+            "debit_cents": 1,
+            "credit_cents": 0,
+            "memo": "prepaid usage credits"
+          },
+          {
+            "account": "4020",
+            "account_name": "Usage revenue",
+            "debit_cents": 0,
+            "credit_cents": 1,
+            "memo": "usage revenue at measured cost"
+          },
+          {
+            "account": "9020",
+            "account_name": "OMNI tracking units (memo)",
+            "debit_cents": 1,
+            "credit_cents": 0,
+            "memo": "OMNI tracking units (display proposal)"
+          },
+          {
+            "account": "9021",
+            "account_name": "OMNI tracking offset (memo)",
+            "debit_cents": 0,
+            "credit_cents": 1,
+            "memo": "OMNI tracking offset"
+          }
+        ],
+        "debit_cents": 2,
+        "credit_cents": 2,
+        "omni_units": "0.01",
+        "sample": true
+      },
+      {
+        "entry_id": "je_000029",
+        "seq": 29,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "usage_charge",
+        "memo": "Prepaid usage charge at rounded-up equivalent cost",
+        "member_id": "prev_drew",
+        "event_id": null,
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "2320",
+            "account_name": "Prepaid usage credits",
+            "debit_cents": 4,
+            "credit_cents": 0,
+            "memo": "prepaid usage credits"
+          },
+          {
+            "account": "4020",
+            "account_name": "Usage revenue",
+            "debit_cents": 0,
+            "credit_cents": 4,
+            "memo": "usage revenue at measured cost"
+          },
+          {
+            "account": "9020",
+            "account_name": "OMNI tracking units (memo)",
+            "debit_cents": 4,
+            "credit_cents": 0,
+            "memo": "OMNI tracking units (display proposal)"
+          },
+          {
+            "account": "9021",
+            "account_name": "OMNI tracking offset (memo)",
+            "debit_cents": 0,
+            "credit_cents": 4,
+            "memo": "OMNI tracking offset"
+          }
+        ],
+        "debit_cents": 8,
+        "credit_cents": 8,
+        "omni_units": "0.04",
+        "sample": true
+      }
+    ]
+  },
+  "free_level_status": [
+    {
+      "member_id": "prev_ada",
+      "display_name": "Ada Sample",
+      "plan": "free_temp",
+      "plan_status": "free_ended",
+      "free_ends_at": "2027-01-26T06:24:44Z",
+      "free_allowance_remaining_cents": 18,
+      "core_surfaces_available": true,
+      "metered_usage_allowed": false
+    },
+    {
+      "member_id": "prev_ben",
+      "display_name": "Ben Sample",
+      "plan": "mem_basic_monthly",
+      "plan_status": "active",
+      "free_ends_at": null,
+      "free_allowance_remaining_cents": 0,
+      "core_surfaces_available": true,
+      "metered_usage_allowed": true
+    },
+    {
+      "member_id": "prev_cara",
+      "display_name": "Cara Sample",
+      "plan": "mem_basic_annual",
+      "plan_status": "active",
+      "free_ends_at": null,
+      "free_allowance_remaining_cents": 0,
+      "core_surfaces_available": true,
+      "metered_usage_allowed": true
+    },
+    {
+      "member_id": "prev_drew",
+      "display_name": "Drew Sample",
+      "plan": "payg",
+      "plan_status": "active",
+      "free_ends_at": null,
+      "free_allowance_remaining_cents": 0,
+      "core_surfaces_available": true,
+      "metered_usage_allowed": true
+    },
+    {
+      "member_id": "prev_erin",
+      "display_name": "Erin Sample",
+      "plan": "mem_basic_monthly",
+      "plan_status": "past_due",
+      "free_ends_at": null,
+      "free_allowance_remaining_cents": 0,
+      "core_surfaces_available": true,
+      "metered_usage_allowed": true
+    },
+    {
+      "member_id": "prev_finn",
+      "display_name": "Finn Sample",
+      "plan": "mem_basic_monthly",
+      "plan_status": "canceled",
+      "free_ends_at": null,
+      "free_allowance_remaining_cents": 0,
+      "core_surfaces_available": true,
+      "metered_usage_allowed": true
+    },
+    {
+      "member_id": "prev_gia",
+      "display_name": "Gia Sample",
+      "plan": "mem_basic_monthly",
+      "plan_status": "refunded",
+      "free_ends_at": null,
+      "free_allowance_remaining_cents": 0,
+      "core_surfaces_available": true,
+      "metered_usage_allowed": true
+    }
+  ],
+  "omni_tracking_units": {
+    "label": "display proposal, not a Stripe setting",
+    "one_omni_usd_equivalent": "1.00",
+    "entries": [
+      {
+        "entry_id": "je_000001",
+        "seq": 1,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "free_allowance_grant",
+        "memo": "Promotional free allowance grant (not money received)",
+        "member_id": "prev_ada",
+        "event_id": null,
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "9010",
+            "account_name": "Free allowance grants (memo)",
+            "debit_cents": 100,
+            "credit_cents": 0,
+            "memo": "free allowance grant"
+          },
+          {
+            "account": "9011",
+            "account_name": "Free allowance outstanding (memo)",
+            "debit_cents": 0,
+            "credit_cents": 100,
+            "memo": "free allowance outstanding"
+          },
+          {
+            "account": "9020",
+            "account_name": "OMNI tracking units (memo)",
+            "debit_cents": 100,
+            "credit_cents": 0,
+            "memo": "OMNI tracking units (display proposal)"
+          },
+          {
+            "account": "9021",
+            "account_name": "OMNI tracking offset (memo)",
+            "debit_cents": 0,
+            "credit_cents": 100,
+            "memo": "OMNI tracking offset"
+          }
+        ],
+        "debit_cents": 200,
+        "credit_cents": 200,
+        "omni_units": "1.00",
+        "sample": true
+      },
+      {
+        "entry_id": "je_000014",
+        "seq": 14,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "subscription_inflow",
+        "memo": "Sample subscription inflow (preview, no live Stripe)",
+        "member_id": "prev_ben",
+        "event_id": "evt_preview_ben_monthly",
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "1010",
+            "account_name": "Stripe clearing",
+            "debit_cents": 200,
+            "credit_cents": 0,
+            "memo": "Stripe clearing"
+          },
+          {
+            "account": "2310",
+            "account_name": "Deferred membership revenue",
+            "debit_cents": 0,
+            "credit_cents": 200,
+            "memo": "deferred membership revenue"
+          },
+          {
+            "account": "9020",
+            "account_name": "OMNI tracking units (memo)",
+            "debit_cents": 200,
+            "credit_cents": 0,
+            "memo": "OMNI tracking units (display proposal)"
+          },
+          {
+            "account": "9021",
+            "account_name": "OMNI tracking offset (memo)",
+            "debit_cents": 0,
+            "credit_cents": 200,
+            "memo": "OMNI tracking offset"
+          }
+        ],
+        "debit_cents": 400,
+        "credit_cents": 400,
+        "omni_units": "2.00",
+        "sample": true
+      },
+      {
+        "entry_id": "je_000018",
+        "seq": 18,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "usage_charge",
+        "memo": "Prepaid usage charge at rounded-up equivalent cost",
+        "member_id": "prev_ben",
+        "event_id": null,
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "2320",
+            "account_name": "Prepaid usage credits",
+            "debit_cents": 1,
+            "credit_cents": 0,
+            "memo": "prepaid usage credits"
+          },
+          {
+            "account": "4020",
+            "account_name": "Usage revenue",
+            "debit_cents": 0,
+            "credit_cents": 1,
+            "memo": "usage revenue at measured cost"
+          },
+          {
+            "account": "9020",
+            "account_name": "OMNI tracking units (memo)",
+            "debit_cents": 1,
+            "credit_cents": 0,
+            "memo": "OMNI tracking units (display proposal)"
+          },
+          {
+            "account": "9021",
+            "account_name": "OMNI tracking offset (memo)",
+            "debit_cents": 0,
+            "credit_cents": 1,
+            "memo": "OMNI tracking offset"
+          }
+        ],
+        "debit_cents": 2,
+        "credit_cents": 2,
+        "omni_units": "0.01",
+        "sample": true
+      },
+      {
+        "entry_id": "je_000020",
+        "seq": 20,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "subscription_renewal",
+        "memo": "Sample subscription inflow (preview, no live Stripe)",
+        "member_id": "prev_ben",
+        "event_id": "evt_preview_ben_renewal",
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "1010",
+            "account_name": "Stripe clearing",
+            "debit_cents": 200,
+            "credit_cents": 0,
+            "memo": "Stripe clearing"
+          },
+          {
+            "account": "2310",
+            "account_name": "Deferred membership revenue",
+            "debit_cents": 0,
+            "credit_cents": 200,
+            "memo": "deferred membership revenue"
+          },
+          {
+            "account": "9020",
+            "account_name": "OMNI tracking units (memo)",
+            "debit_cents": 200,
+            "credit_cents": 0,
+            "memo": "OMNI tracking units (display proposal)"
+          },
+          {
+            "account": "9021",
+            "account_name": "OMNI tracking offset (memo)",
+            "debit_cents": 0,
+            "credit_cents": 200,
+            "memo": "OMNI tracking offset"
+          }
+        ],
+        "debit_cents": 400,
+        "credit_cents": 400,
+        "omni_units": "2.00",
+        "sample": true
+      },
+      {
+        "entry_id": "je_000022",
+        "seq": 22,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "subscription_inflow",
+        "memo": "Sample subscription inflow (preview, no live Stripe)",
+        "member_id": "prev_cara",
+        "event_id": "evt_preview_cara_monthly",
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "1010",
+            "account_name": "Stripe clearing",
+            "debit_cents": 200,
+            "credit_cents": 0,
+            "memo": "Stripe clearing"
+          },
+          {
+            "account": "2310",
+            "account_name": "Deferred membership revenue",
+            "debit_cents": 0,
+            "credit_cents": 200,
+            "memo": "deferred membership revenue"
+          },
+          {
+            "account": "9020",
+            "account_name": "OMNI tracking units (memo)",
+            "debit_cents": 200,
+            "credit_cents": 0,
+            "memo": "OMNI tracking units (display proposal)"
+          },
+          {
+            "account": "9021",
+            "account_name": "OMNI tracking offset (memo)",
+            "debit_cents": 0,
+            "credit_cents": 200,
+            "memo": "OMNI tracking offset"
+          }
+        ],
+        "debit_cents": 400,
+        "credit_cents": 400,
+        "omni_units": "2.00",
+        "sample": true
+      },
+      {
+        "entry_id": "je_000025",
+        "seq": 25,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "subscription_renewal",
+        "memo": "Sample subscription inflow (preview, no live Stripe)",
+        "member_id": "prev_cara",
+        "event_id": "evt_preview_cara_annual",
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "1010",
+            "account_name": "Stripe clearing",
+            "debit_cents": 2200,
+            "credit_cents": 0,
+            "memo": "Stripe clearing"
+          },
+          {
+            "account": "2310",
+            "account_name": "Deferred membership revenue",
+            "debit_cents": 0,
+            "credit_cents": 2200,
+            "memo": "deferred membership revenue"
+          },
+          {
+            "account": "9020",
+            "account_name": "OMNI tracking units (memo)",
+            "debit_cents": 2200,
+            "credit_cents": 0,
+            "memo": "OMNI tracking units (display proposal)"
+          },
+          {
+            "account": "9021",
+            "account_name": "OMNI tracking offset (memo)",
+            "debit_cents": 0,
+            "credit_cents": 2200,
+            "memo": "OMNI tracking offset"
+          }
+        ],
+        "debit_cents": 4400,
+        "credit_cents": 4400,
+        "omni_units": "22.00",
+        "sample": true
+      },
+      {
+        "entry_id": "je_000027",
+        "seq": 27,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "payg_topup",
+        "memo": "Sample pay-as-you-go top-up",
+        "member_id": "prev_drew",
+        "event_id": "evt_preview_drew_payg",
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "1010",
+            "account_name": "Stripe clearing",
+            "debit_cents": 1000,
+            "credit_cents": 0,
+            "memo": "Stripe clearing"
+          },
+          {
+            "account": "2320",
+            "account_name": "Prepaid usage credits",
+            "debit_cents": 0,
+            "credit_cents": 1000,
+            "memo": "prepaid usage credits"
+          },
+          {
+            "account": "9020",
+            "account_name": "OMNI tracking units (memo)",
+            "debit_cents": 1000,
+            "credit_cents": 0,
+            "memo": "OMNI tracking units (display proposal)"
+          },
+          {
+            "account": "9021",
+            "account_name": "OMNI tracking offset (memo)",
+            "debit_cents": 0,
+            "credit_cents": 1000,
+            "memo": "OMNI tracking offset"
+          }
+        ],
+        "debit_cents": 2000,
+        "credit_cents": 2000,
+        "omni_units": "10.00",
+        "sample": true
+      },
+      {
+        "entry_id": "je_000029",
+        "seq": 29,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "usage_charge",
+        "memo": "Prepaid usage charge at rounded-up equivalent cost",
+        "member_id": "prev_drew",
+        "event_id": null,
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "2320",
+            "account_name": "Prepaid usage credits",
+            "debit_cents": 4,
+            "credit_cents": 0,
+            "memo": "prepaid usage credits"
+          },
+          {
+            "account": "4020",
+            "account_name": "Usage revenue",
+            "debit_cents": 0,
+            "credit_cents": 4,
+            "memo": "usage revenue at measured cost"
+          },
+          {
+            "account": "9020",
+            "account_name": "OMNI tracking units (memo)",
+            "debit_cents": 4,
+            "credit_cents": 0,
+            "memo": "OMNI tracking units (display proposal)"
+          },
+          {
+            "account": "9021",
+            "account_name": "OMNI tracking offset (memo)",
+            "debit_cents": 0,
+            "credit_cents": 4,
+            "memo": "OMNI tracking offset"
+          }
+        ],
+        "debit_cents": 8,
+        "credit_cents": 8,
+        "omni_units": "0.04",
+        "sample": true
+      },
+      {
+        "entry_id": "je_000031",
+        "seq": 31,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "subscription_inflow",
+        "memo": "Sample subscription inflow (preview, no live Stripe)",
+        "member_id": "prev_erin",
+        "event_id": "evt_preview_erin_monthly",
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "1010",
+            "account_name": "Stripe clearing",
+            "debit_cents": 200,
+            "credit_cents": 0,
+            "memo": "Stripe clearing"
+          },
+          {
+            "account": "2310",
+            "account_name": "Deferred membership revenue",
+            "debit_cents": 0,
+            "credit_cents": 200,
+            "memo": "deferred membership revenue"
+          },
+          {
+            "account": "9020",
+            "account_name": "OMNI tracking units (memo)",
+            "debit_cents": 200,
+            "credit_cents": 0,
+            "memo": "OMNI tracking units (display proposal)"
+          },
+          {
+            "account": "9021",
+            "account_name": "OMNI tracking offset (memo)",
+            "debit_cents": 0,
+            "credit_cents": 200,
+            "memo": "OMNI tracking offset"
+          }
+        ],
+        "debit_cents": 400,
+        "credit_cents": 400,
+        "omni_units": "2.00",
+        "sample": true
+      },
+      {
+        "entry_id": "je_000034",
+        "seq": 34,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "subscription_inflow",
+        "memo": "Sample subscription inflow (preview, no live Stripe)",
+        "member_id": "prev_finn",
+        "event_id": "evt_preview_finn_monthly",
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "1010",
+            "account_name": "Stripe clearing",
+            "debit_cents": 200,
+            "credit_cents": 0,
+            "memo": "Stripe clearing"
+          },
+          {
+            "account": "2310",
+            "account_name": "Deferred membership revenue",
+            "debit_cents": 0,
+            "credit_cents": 200,
+            "memo": "deferred membership revenue"
+          },
+          {
+            "account": "9020",
+            "account_name": "OMNI tracking units (memo)",
+            "debit_cents": 200,
+            "credit_cents": 0,
+            "memo": "OMNI tracking units (display proposal)"
+          },
+          {
+            "account": "9021",
+            "account_name": "OMNI tracking offset (memo)",
+            "debit_cents": 0,
+            "credit_cents": 200,
+            "memo": "OMNI tracking offset"
+          }
+        ],
+        "debit_cents": 400,
+        "credit_cents": 400,
+        "omni_units": "2.00",
+        "sample": true
+      },
+      {
+        "entry_id": "je_000037",
+        "seq": 37,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "subscription_inflow",
+        "memo": "Sample subscription inflow (preview, no live Stripe)",
+        "member_id": "prev_gia",
+        "event_id": "evt_preview_gia_monthly",
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "1010",
+            "account_name": "Stripe clearing",
+            "debit_cents": 200,
+            "credit_cents": 0,
+            "memo": "Stripe clearing"
+          },
+          {
+            "account": "2310",
+            "account_name": "Deferred membership revenue",
+            "debit_cents": 0,
+            "credit_cents": 200,
+            "memo": "deferred membership revenue"
+          },
+          {
+            "account": "9020",
+            "account_name": "OMNI tracking units (memo)",
+            "debit_cents": 200,
+            "credit_cents": 0,
+            "memo": "OMNI tracking units (display proposal)"
+          },
+          {
+            "account": "9021",
+            "account_name": "OMNI tracking offset (memo)",
+            "debit_cents": 0,
+            "credit_cents": 200,
+            "memo": "OMNI tracking offset"
+          }
+        ],
+        "debit_cents": 400,
+        "credit_cents": 400,
+        "omni_units": "2.00",
+        "sample": true
+      },
+      {
+        "entry_id": "je_000040",
+        "seq": 40,
+        "at": "2026-12-27T06:24:44Z",
+        "kind": "refund",
+        "memo": "Sample refund; account kept",
+        "member_id": "prev_gia",
+        "event_id": "evt_preview_gia_refund",
+        "adjusts_entry_id": null,
+        "posted": true,
+        "immutable": true,
+        "lines": [
+          {
+            "account": "2310",
+            "account_name": "Deferred membership revenue",
+            "debit_cents": 200,
+            "credit_cents": 0,
+            "memo": "refund membership"
+          },
+          {
+            "account": "1010",
+            "account_name": "Stripe clearing",
+            "debit_cents": 0,
+            "credit_cents": 200,
+            "memo": "Stripe clearing"
+          },
+          {
+            "account": "9020",
+            "account_name": "OMNI tracking units (memo)",
+            "debit_cents": 200,
+            "credit_cents": 0,
+            "memo": "OMNI tracking units (display proposal)"
+          },
+          {
+            "account": "9021",
+            "account_name": "OMNI tracking offset (memo)",
+            "debit_cents": 0,
+            "credit_cents": 200,
+            "memo": "OMNI tracking offset"
+          }
+        ],
+        "debit_cents": 400,
+        "credit_cents": 400,
+        "omni_units": "2.00",
+        "sample": true
+      }
+    ]
+  },
+  "reconciliation_exceptions": [
+    {
+      "id": "ex_ef5eaffabf",
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "failed_payment",
+      "detail": "sample payment failed; account kept",
+      "member_id": "prev_erin",
+      "event_id": "evt_preview_erin_failed"
+    }
+  ],
+  "journal": [
+    {
+      "entry_id": "je_000001",
+      "seq": 1,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "free_allowance_grant",
+      "memo": "Promotional free allowance grant (not money received)",
+      "member_id": "prev_ada",
+      "event_id": null,
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "9010",
+          "account_name": "Free allowance grants (memo)",
+          "debit_cents": 100,
+          "credit_cents": 0,
+          "memo": "free allowance grant"
+        },
+        {
+          "account": "9011",
+          "account_name": "Free allowance outstanding (memo)",
+          "debit_cents": 0,
+          "credit_cents": 100,
+          "memo": "free allowance outstanding"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 100,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 100,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 200,
+      "credit_cents": 200,
+      "omni_units": "1.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000002",
+      "seq": 2,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "free_allowance_draw",
+      "memo": "Free allowance drawdown (memo)",
+      "member_id": "prev_ada",
+      "event_id": null,
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "9011",
+          "account_name": "Free allowance outstanding (memo)",
+          "debit_cents": 1,
+          "credit_cents": 0,
+          "memo": "allowance used"
+        },
+        {
+          "account": "9010",
+          "account_name": "Free allowance grants (memo)",
+          "debit_cents": 0,
+          "credit_cents": 1,
+          "memo": "allowance grant reduced"
+        }
+      ],
+      "debit_cents": 1,
+      "credit_cents": 1,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000003",
+      "seq": 3,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "provider_cost",
+      "memo": "Actual provider cost (xai) recorded separately from member charge",
+      "member_id": "prev_ada",
+      "event_id": null,
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "5020",
+          "account_name": "AI usage, xAI",
+          "debit_cents": 1,
+          "credit_cents": 0,
+          "memo": "xai measured cost"
+        },
+        {
+          "account": "2010",
+          "account_name": "Provider payables",
+          "debit_cents": 0,
+          "credit_cents": 1,
+          "memo": "provider payable"
+        }
+      ],
+      "debit_cents": 1,
+      "credit_cents": 1,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000004",
+      "seq": 4,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "free_allowance_draw",
+      "memo": "Free allowance drawdown (memo)",
+      "member_id": "prev_ada",
+      "event_id": null,
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "9011",
+          "account_name": "Free allowance outstanding (memo)",
+          "debit_cents": 1,
+          "credit_cents": 0,
+          "memo": "allowance used"
+        },
+        {
+          "account": "9010",
+          "account_name": "Free allowance grants (memo)",
+          "debit_cents": 0,
+          "credit_cents": 1,
+          "memo": "allowance grant reduced"
+        }
+      ],
+      "debit_cents": 1,
+      "credit_cents": 1,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000005",
+      "seq": 5,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "provider_cost",
+      "memo": "Actual provider cost (twilio) recorded separately from member charge",
+      "member_id": "prev_ada",
+      "event_id": null,
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "5030",
+          "account_name": "SMS and voice, Twilio",
+          "debit_cents": 1,
+          "credit_cents": 0,
+          "memo": "twilio measured cost"
+        },
+        {
+          "account": "2010",
+          "account_name": "Provider payables",
+          "debit_cents": 0,
+          "credit_cents": 1,
+          "memo": "provider payable"
+        }
+      ],
+      "debit_cents": 1,
+      "credit_cents": 1,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000006",
+      "seq": 6,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "free_allowance_draw",
+      "memo": "Free allowance drawdown (memo)",
+      "member_id": "prev_ada",
+      "event_id": null,
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "9011",
+          "account_name": "Free allowance outstanding (memo)",
+          "debit_cents": 20,
+          "credit_cents": 0,
+          "memo": "allowance used"
+        },
+        {
+          "account": "9010",
+          "account_name": "Free allowance grants (memo)",
+          "debit_cents": 0,
+          "credit_cents": 20,
+          "memo": "allowance grant reduced"
+        }
+      ],
+      "debit_cents": 20,
+      "credit_cents": 20,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000007",
+      "seq": 7,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "provider_cost",
+      "memo": "Actual provider cost (azure) recorded separately from member charge",
+      "member_id": "prev_ada",
+      "event_id": null,
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "5010",
+          "account_name": "AI usage, Azure",
+          "debit_cents": 20,
+          "credit_cents": 0,
+          "memo": "azure measured cost"
+        },
+        {
+          "account": "2010",
+          "account_name": "Provider payables",
+          "debit_cents": 0,
+          "credit_cents": 20,
+          "memo": "provider payable"
+        }
+      ],
+      "debit_cents": 20,
+      "credit_cents": 20,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000008",
+      "seq": 8,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "free_allowance_draw",
+      "memo": "Free allowance drawdown (memo)",
+      "member_id": "prev_ada",
+      "event_id": null,
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "9011",
+          "account_name": "Free allowance outstanding (memo)",
+          "debit_cents": 20,
+          "credit_cents": 0,
+          "memo": "allowance used"
+        },
+        {
+          "account": "9010",
+          "account_name": "Free allowance grants (memo)",
+          "debit_cents": 0,
+          "credit_cents": 20,
+          "memo": "allowance grant reduced"
+        }
+      ],
+      "debit_cents": 20,
+      "credit_cents": 20,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000009",
+      "seq": 9,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "provider_cost",
+      "memo": "Actual provider cost (azure) recorded separately from member charge",
+      "member_id": "prev_ada",
+      "event_id": null,
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "5010",
+          "account_name": "AI usage, Azure",
+          "debit_cents": 20,
+          "credit_cents": 0,
+          "memo": "azure measured cost"
+        },
+        {
+          "account": "2010",
+          "account_name": "Provider payables",
+          "debit_cents": 0,
+          "credit_cents": 20,
+          "memo": "provider payable"
+        }
+      ],
+      "debit_cents": 20,
+      "credit_cents": 20,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000010",
+      "seq": 10,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "free_allowance_draw",
+      "memo": "Free allowance drawdown (memo)",
+      "member_id": "prev_ada",
+      "event_id": null,
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "9011",
+          "account_name": "Free allowance outstanding (memo)",
+          "debit_cents": 20,
+          "credit_cents": 0,
+          "memo": "allowance used"
+        },
+        {
+          "account": "9010",
+          "account_name": "Free allowance grants (memo)",
+          "debit_cents": 0,
+          "credit_cents": 20,
+          "memo": "allowance grant reduced"
+        }
+      ],
+      "debit_cents": 20,
+      "credit_cents": 20,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000011",
+      "seq": 11,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "provider_cost",
+      "memo": "Actual provider cost (azure) recorded separately from member charge",
+      "member_id": "prev_ada",
+      "event_id": null,
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "5010",
+          "account_name": "AI usage, Azure",
+          "debit_cents": 20,
+          "credit_cents": 0,
+          "memo": "azure measured cost"
+        },
+        {
+          "account": "2010",
+          "account_name": "Provider payables",
+          "debit_cents": 0,
+          "credit_cents": 20,
+          "memo": "provider payable"
+        }
+      ],
+      "debit_cents": 20,
+      "credit_cents": 20,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000012",
+      "seq": 12,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "free_allowance_draw",
+      "memo": "Free allowance drawdown (memo)",
+      "member_id": "prev_ada",
+      "event_id": null,
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "9011",
+          "account_name": "Free allowance outstanding (memo)",
+          "debit_cents": 20,
+          "credit_cents": 0,
+          "memo": "allowance used"
+        },
+        {
+          "account": "9010",
+          "account_name": "Free allowance grants (memo)",
+          "debit_cents": 0,
+          "credit_cents": 20,
+          "memo": "allowance grant reduced"
+        }
+      ],
+      "debit_cents": 20,
+      "credit_cents": 20,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000013",
+      "seq": 13,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "provider_cost",
+      "memo": "Actual provider cost (azure) recorded separately from member charge",
+      "member_id": "prev_ada",
+      "event_id": null,
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "5010",
+          "account_name": "AI usage, Azure",
+          "debit_cents": 20,
+          "credit_cents": 0,
+          "memo": "azure measured cost"
+        },
+        {
+          "account": "2010",
+          "account_name": "Provider payables",
+          "debit_cents": 0,
+          "credit_cents": 20,
+          "memo": "provider payable"
+        }
+      ],
+      "debit_cents": 20,
+      "credit_cents": 20,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000014",
+      "seq": 14,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_inflow",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_ben",
+      "event_id": "evt_preview_ben_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 400,
+      "credit_cents": 400,
+      "omni_units": "2.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000015",
+      "seq": 15,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "stripe_fee",
+      "memo": "Sample Stripe fee",
+      "member_id": "prev_ben",
+      "event_id": "evt_preview_ben_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "6010",
+          "account_name": "Stripe fees",
+          "debit_cents": 36,
+          "credit_cents": 0,
+          "memo": "Stripe fees"
+        },
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 0,
+          "credit_cents": 36,
+          "memo": "Stripe clearing"
+        }
+      ],
+      "debit_cents": 36,
+      "credit_cents": 36,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000016",
+      "seq": 16,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "starter_grant",
+      "memo": "Existing starter grant of 50 credits when Basic membership starts",
+      "member_id": "prev_ben",
+      "event_id": "evt_preview_ben_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "5090",
+          "account_name": "Promotional grants",
+          "debit_cents": 500,
+          "credit_cents": 0,
+          "memo": "promotional starter grant"
+        },
+        {
+          "account": "2320",
+          "account_name": "Prepaid usage credits",
+          "debit_cents": 0,
+          "credit_cents": 500,
+          "memo": "prepaid usage credits"
+        }
+      ],
+      "debit_cents": 500,
+      "credit_cents": 500,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000017",
+      "seq": 17,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "membership_recognition",
+      "memo": "Recognize membership revenue from deferred balance",
+      "member_id": "prev_ben",
+      "event_id": null,
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "4010",
+          "account_name": "Membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "membership revenue"
+        }
+      ],
+      "debit_cents": 200,
+      "credit_cents": 200,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000018",
+      "seq": 18,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "usage_charge",
+      "memo": "Prepaid usage charge at rounded-up equivalent cost",
+      "member_id": "prev_ben",
+      "event_id": null,
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "2320",
+          "account_name": "Prepaid usage credits",
+          "debit_cents": 1,
+          "credit_cents": 0,
+          "memo": "prepaid usage credits"
+        },
+        {
+          "account": "4020",
+          "account_name": "Usage revenue",
+          "debit_cents": 0,
+          "credit_cents": 1,
+          "memo": "usage revenue at measured cost"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 1,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 1,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 2,
+      "credit_cents": 2,
+      "omni_units": "0.01",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000019",
+      "seq": 19,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "provider_cost",
+      "memo": "Actual provider cost (xai) recorded separately from member charge",
+      "member_id": "prev_ben",
+      "event_id": null,
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "5020",
+          "account_name": "AI usage, xAI",
+          "debit_cents": 1,
+          "credit_cents": 0,
+          "memo": "xai measured cost"
+        },
+        {
+          "account": "2010",
+          "account_name": "Provider payables",
+          "debit_cents": 0,
+          "credit_cents": 1,
+          "memo": "provider payable"
+        }
+      ],
+      "debit_cents": 1,
+      "credit_cents": 1,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000020",
+      "seq": 20,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_renewal",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_ben",
+      "event_id": "evt_preview_ben_renewal",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 400,
+      "credit_cents": 400,
+      "omni_units": "2.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000021",
+      "seq": 21,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "stripe_fee",
+      "memo": "Sample Stripe fee",
+      "member_id": "prev_ben",
+      "event_id": "evt_preview_ben_renewal",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "6010",
+          "account_name": "Stripe fees",
+          "debit_cents": 36,
+          "credit_cents": 0,
+          "memo": "Stripe fees"
+        },
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 0,
+          "credit_cents": 36,
+          "memo": "Stripe clearing"
+        }
+      ],
+      "debit_cents": 36,
+      "credit_cents": 36,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000022",
+      "seq": 22,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_inflow",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_cara",
+      "event_id": "evt_preview_cara_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 400,
+      "credit_cents": 400,
+      "omni_units": "2.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000023",
+      "seq": 23,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "stripe_fee",
+      "memo": "Sample Stripe fee",
+      "member_id": "prev_cara",
+      "event_id": "evt_preview_cara_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "6010",
+          "account_name": "Stripe fees",
+          "debit_cents": 36,
+          "credit_cents": 0,
+          "memo": "Stripe fees"
+        },
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 0,
+          "credit_cents": 36,
+          "memo": "Stripe clearing"
+        }
+      ],
+      "debit_cents": 36,
+      "credit_cents": 36,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000024",
+      "seq": 24,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "starter_grant",
+      "memo": "Existing starter grant of 50 credits when Basic membership starts",
+      "member_id": "prev_cara",
+      "event_id": "evt_preview_cara_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "5090",
+          "account_name": "Promotional grants",
+          "debit_cents": 500,
+          "credit_cents": 0,
+          "memo": "promotional starter grant"
+        },
+        {
+          "account": "2320",
+          "account_name": "Prepaid usage credits",
+          "debit_cents": 0,
+          "credit_cents": 500,
+          "memo": "prepaid usage credits"
+        }
+      ],
+      "debit_cents": 500,
+      "credit_cents": 500,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000025",
+      "seq": 25,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_renewal",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_cara",
+      "event_id": "evt_preview_cara_annual",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 2200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 2200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 2200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 2200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 4400,
+      "credit_cents": 4400,
+      "omni_units": "22.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000026",
+      "seq": 26,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "stripe_fee",
+      "memo": "Sample Stripe fee",
+      "member_id": "prev_cara",
+      "event_id": "evt_preview_cara_annual",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "6010",
+          "account_name": "Stripe fees",
+          "debit_cents": 94,
+          "credit_cents": 0,
+          "memo": "Stripe fees"
+        },
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 0,
+          "credit_cents": 94,
+          "memo": "Stripe clearing"
+        }
+      ],
+      "debit_cents": 94,
+      "credit_cents": 94,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000027",
+      "seq": 27,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "payg_topup",
+      "memo": "Sample pay-as-you-go top-up",
+      "member_id": "prev_drew",
+      "event_id": "evt_preview_drew_payg",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 1000,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2320",
+          "account_name": "Prepaid usage credits",
+          "debit_cents": 0,
+          "credit_cents": 1000,
+          "memo": "prepaid usage credits"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 1000,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 1000,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 2000,
+      "credit_cents": 2000,
+      "omni_units": "10.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000028",
+      "seq": 28,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "stripe_fee",
+      "memo": "Sample Stripe fee",
+      "member_id": "prev_drew",
+      "event_id": "evt_preview_drew_payg",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "6010",
+          "account_name": "Stripe fees",
+          "debit_cents": 59,
+          "credit_cents": 0,
+          "memo": "Stripe fees"
+        },
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 0,
+          "credit_cents": 59,
+          "memo": "Stripe clearing"
+        }
+      ],
+      "debit_cents": 59,
+      "credit_cents": 59,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000029",
+      "seq": 29,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "usage_charge",
+      "memo": "Prepaid usage charge at rounded-up equivalent cost",
+      "member_id": "prev_drew",
+      "event_id": null,
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "2320",
+          "account_name": "Prepaid usage credits",
+          "debit_cents": 4,
+          "credit_cents": 0,
+          "memo": "prepaid usage credits"
+        },
+        {
+          "account": "4020",
+          "account_name": "Usage revenue",
+          "debit_cents": 0,
+          "credit_cents": 4,
+          "memo": "usage revenue at measured cost"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 4,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 4,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 8,
+      "credit_cents": 8,
+      "omni_units": "0.04",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000030",
+      "seq": 30,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "provider_cost",
+      "memo": "Actual provider cost (azure) recorded separately from member charge",
+      "member_id": "prev_drew",
+      "event_id": null,
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "5010",
+          "account_name": "AI usage, Azure",
+          "debit_cents": 4,
+          "credit_cents": 0,
+          "memo": "azure measured cost"
+        },
+        {
+          "account": "2010",
+          "account_name": "Provider payables",
+          "debit_cents": 0,
+          "credit_cents": 4,
+          "memo": "provider payable"
+        }
+      ],
+      "debit_cents": 4,
+      "credit_cents": 4,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000031",
+      "seq": 31,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_inflow",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_erin",
+      "event_id": "evt_preview_erin_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 400,
+      "credit_cents": 400,
+      "omni_units": "2.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000032",
+      "seq": 32,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "stripe_fee",
+      "memo": "Sample Stripe fee",
+      "member_id": "prev_erin",
+      "event_id": "evt_preview_erin_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "6010",
+          "account_name": "Stripe fees",
+          "debit_cents": 36,
+          "credit_cents": 0,
+          "memo": "Stripe fees"
+        },
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 0,
+          "credit_cents": 36,
+          "memo": "Stripe clearing"
+        }
+      ],
+      "debit_cents": 36,
+      "credit_cents": 36,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000033",
+      "seq": 33,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "starter_grant",
+      "memo": "Existing starter grant of 50 credits when Basic membership starts",
+      "member_id": "prev_erin",
+      "event_id": "evt_preview_erin_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "5090",
+          "account_name": "Promotional grants",
+          "debit_cents": 500,
+          "credit_cents": 0,
+          "memo": "promotional starter grant"
+        },
+        {
+          "account": "2320",
+          "account_name": "Prepaid usage credits",
+          "debit_cents": 0,
+          "credit_cents": 500,
+          "memo": "prepaid usage credits"
+        }
+      ],
+      "debit_cents": 500,
+      "credit_cents": 500,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000034",
+      "seq": 34,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_inflow",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_finn",
+      "event_id": "evt_preview_finn_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 400,
+      "credit_cents": 400,
+      "omni_units": "2.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000035",
+      "seq": 35,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "stripe_fee",
+      "memo": "Sample Stripe fee",
+      "member_id": "prev_finn",
+      "event_id": "evt_preview_finn_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "6010",
+          "account_name": "Stripe fees",
+          "debit_cents": 36,
+          "credit_cents": 0,
+          "memo": "Stripe fees"
+        },
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 0,
+          "credit_cents": 36,
+          "memo": "Stripe clearing"
+        }
+      ],
+      "debit_cents": 36,
+      "credit_cents": 36,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000036",
+      "seq": 36,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "starter_grant",
+      "memo": "Existing starter grant of 50 credits when Basic membership starts",
+      "member_id": "prev_finn",
+      "event_id": "evt_preview_finn_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "5090",
+          "account_name": "Promotional grants",
+          "debit_cents": 500,
+          "credit_cents": 0,
+          "memo": "promotional starter grant"
+        },
+        {
+          "account": "2320",
+          "account_name": "Prepaid usage credits",
+          "debit_cents": 0,
+          "credit_cents": 500,
+          "memo": "prepaid usage credits"
+        }
+      ],
+      "debit_cents": 500,
+      "credit_cents": 500,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000037",
+      "seq": 37,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "subscription_inflow",
+      "memo": "Sample subscription inflow (preview, no live Stripe)",
+      "member_id": "prev_gia",
+      "event_id": "evt_preview_gia_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "deferred membership revenue"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 400,
+      "credit_cents": 400,
+      "omni_units": "2.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000038",
+      "seq": 38,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "stripe_fee",
+      "memo": "Sample Stripe fee",
+      "member_id": "prev_gia",
+      "event_id": "evt_preview_gia_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "6010",
+          "account_name": "Stripe fees",
+          "debit_cents": 36,
+          "credit_cents": 0,
+          "memo": "Stripe fees"
+        },
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 0,
+          "credit_cents": 36,
+          "memo": "Stripe clearing"
+        }
+      ],
+      "debit_cents": 36,
+      "credit_cents": 36,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000039",
+      "seq": 39,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "starter_grant",
+      "memo": "Existing starter grant of 50 credits when Basic membership starts",
+      "member_id": "prev_gia",
+      "event_id": "evt_preview_gia_monthly",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "5090",
+          "account_name": "Promotional grants",
+          "debit_cents": 500,
+          "credit_cents": 0,
+          "memo": "promotional starter grant"
+        },
+        {
+          "account": "2320",
+          "account_name": "Prepaid usage credits",
+          "debit_cents": 0,
+          "credit_cents": 500,
+          "memo": "prepaid usage credits"
+        }
+      ],
+      "debit_cents": 500,
+      "credit_cents": 500,
+      "omni_units": "0.00",
+      "sample": true
+    },
+    {
+      "entry_id": "je_000040",
+      "seq": 40,
+      "at": "2026-12-27T06:24:44Z",
+      "kind": "refund",
+      "memo": "Sample refund; account kept",
+      "member_id": "prev_gia",
+      "event_id": "evt_preview_gia_refund",
+      "adjusts_entry_id": null,
+      "posted": true,
+      "immutable": true,
+      "lines": [
+        {
+          "account": "2310",
+          "account_name": "Deferred membership revenue",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "refund membership"
+        },
+        {
+          "account": "1010",
+          "account_name": "Stripe clearing",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "Stripe clearing"
+        },
+        {
+          "account": "9020",
+          "account_name": "OMNI tracking units (memo)",
+          "debit_cents": 200,
+          "credit_cents": 0,
+          "memo": "OMNI tracking units (display proposal)"
+        },
+        {
+          "account": "9021",
+          "account_name": "OMNI tracking offset (memo)",
+          "debit_cents": 0,
+          "credit_cents": 200,
+          "memo": "OMNI tracking offset"
+        }
+      ],
+      "debit_cents": 400,
+      "credit_cents": 400,
+      "omni_units": "2.00",
+      "sample": true
+    }
+  ],
+  "entry_count": 40
+}

@@ -1,0 +1,50 @@
+{
+  "sample": true,
+  "flag": "OMNI_MEMBERSHIP_PREVIEW",
+  "flag_default": "off",
+  "free_period_days": 30,
+  "free_period_days_label": "sample, not decided",
+  "free_allowance_cents": 100,
+  "free_allowance_usd": "1.00",
+  "free_allowance_label": "sample promotional grant, not money received",
+  "rounding_cents": 1,
+  "rounding_label": "sample rounding rule, not decided",
+  "prices": {
+    "basic_monthly_usd": "2.00",
+    "basic_monthly_trial_days_stripe": 30,
+    "basic_annual_usd": "22.00",
+    "basic_annual_trial": false,
+    "payg_credit_usd": "0.10",
+    "payg_pack_credits": 100,
+    "payg_pack_usd": "10.00",
+    "starter_grant_credits": 50,
+    "note": "Existing Stripe catalog amounts. Preview does not create prices or charges."
+  },
+  "omni_display_proposal": {
+    "label": "display proposal, not a Stripe setting",
+    "one_omni_usd_equivalent": "1.00",
+    "one_credit_usd": "0.10",
+    "credits_per_omni": 10,
+    "no_wallets": true,
+    "no_transfers": true,
+    "no_conversion": true,
+    "no_public_token": true
+  },
+  "credit_costs": {
+    "chat": 1.0,
+    "mirror_chat": 1.0,
+    "mission_card": 2.0,
+    "forge_goals": 2.0,
+    "image": 5.0,
+    "mirror_image": 5.0,
+    "video": 25.0,
+    "mirror_video": 25.0,
+    "vistory_propose": 2.0,
+    "sms_segment": 1.0,
+    "sms_ai": 1.0,
+    "email_ai": 1.0
+  },
+  "stripe_trial_preserved": true,
+  "temporary_free_level_separate_from_stripe_trial": true,
+  "auto_charge": false
+}

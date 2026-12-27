@@ -38,6 +38,28 @@ Smoke after deploy: open https://omniexchange.org/ · desktop hamburger visible 
 | `/rules` | How signals and traces earn a line |
 | `/refused` | Permanent boundaries |
 | `/network` | Sister sites + Get OMNI doors |
+| `/ledger` | Private steward ledger preview. Hidden while `OMNI_MEMBERSHIP_PREVIEW` is off |
+| `/my-usage` | Member door to hub Profile `#my-usage`. Hidden while the flag is off |
+
+## Membership preview (off by default)
+
+Flag: `OMNI_MEMBERSHIP_PREVIEW`. Default **off**. Production hostnames never enable the new UI.
+
+Local review for Tim, with clearly labeled fictional sample data:
+
+```bash
+node scripts/local-preview.js --enable-preview
+```
+
+Then open http://127.0.0.1:5500 and use the existing Sign in control. Steward ledger: `/ledger.html`. Member usage door: `/my-usage.html`, which also links to https://onemissionnetworkandinstitute.org/profile.html#my-usage.
+
+The local server never sends preview writes to the live backend. Website code never embeds `OMNI_ADMIN_SECRET` or sample session tokens. Steward authorization remains the existing One Mission steward sign-in (`login.html?admin=1`).
+
+Default local serve, flag off:
+
+```bash
+node scripts/local-preview.js
+```
 
 ## Deploy (live 2026-08-04)
 

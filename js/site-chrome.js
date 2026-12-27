@@ -24,6 +24,28 @@
     (document.head || document.documentElement).appendChild(s);
   })();
 
+  (function loadMembershipPreview() {
+    if (document.querySelector('script[src*="membership-preview.js"]')) return;
+    var flagSrc = 'js/membership-preview-flag.js';
+    var previewSrc = 'js/membership-preview.js';
+    var cur = document.currentScript;
+    var from = (cur && cur.src) || (cur && cur.getAttribute && cur.getAttribute('src')) || '';
+    if (from && /site-chrome\.js($|\?)/.test(from)) {
+      flagSrc = from.replace(/site-chrome\.js(?=$|\?)/, 'membership-preview-flag.js');
+      previewSrc = from.replace(/site-chrome\.js(?=$|\?)/, 'membership-preview.js');
+    }
+    function append(src, marker) {
+      if (document.querySelector('script[src*="' + marker + '"]')) return;
+      var el = document.createElement('script');
+      el.src = src;
+      el.async = false;
+      el.setAttribute('data-omni-preview-loader', marker);
+      (document.head || document.documentElement).appendChild(el);
+    }
+    append(flagSrc, 'membership-preview-flag.js');
+    append(previewSrc, 'membership-preview.js');
+  })();
+
   var KIT = 'network-template-kit-v1';
   var SELF_HOST_MARKERS = ['omniexchange.org', 'omni-exchange'];
 

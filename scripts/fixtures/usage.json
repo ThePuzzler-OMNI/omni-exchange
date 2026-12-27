@@ -1,0 +1,1081 @@
+{
+  "prev_ada": {
+    "ok": true,
+    "sample": true,
+    "estimated": true,
+    "label": "Estimated",
+    "member": {
+      "member_id": "prev_ada",
+      "display_name": "Ada Sample",
+      "sample": true,
+      "joined": true,
+      "joined_at": "2026-12-27T06:24:44Z",
+      "join_payment": null,
+      "plan": "free_temp",
+      "plan_status": "free_ended",
+      "billing_interval": null,
+      "free_started_at": "2026-12-27T06:24:44Z",
+      "free_ends_at": "2027-01-26T06:24:44Z",
+      "allowance_left_cents": 18,
+      "allowance_left_usd": "0.18",
+      "prepaid_credits": 0.0,
+      "prepaid_balance_usd": "0.00",
+      "renewal_at": null,
+      "core_surfaces_available": true,
+      "core_surfaces": [
+        "profile",
+        "goals",
+        "history",
+        "join",
+        "sign_in",
+        "download_my_data"
+      ],
+      "metered_usage_allowed": false,
+      "auto_charge": false,
+      "profile_kept": true,
+      "goals": [
+        {
+          "id": "g_sample",
+          "title": "Ada Sample sample goal"
+        }
+      ],
+      "history": [
+        {
+          "id": "h_sample",
+          "note": "sample history kept across plan changes"
+        },
+        {
+          "id": "h_35db927f",
+          "note": "joined through sample kingdom join flow; no payment"
+        },
+        {
+          "id": "h_98dde0e5",
+          "note": "temporary free period ended; account, profile, goals, history, and data kept"
+        }
+      ],
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      }
+    },
+    "this_period": {
+      "ai_usage_count": 5,
+      "sms_segments": 1,
+      "measured_cost_cents": 82,
+      "measured_cost_usd": "0.82",
+      "rounding_cents": 0,
+      "rounding_usd": "0.00",
+      "equivalent_cost_cents": 82,
+      "equivalent_cost_usd": "0.82",
+      "equivalent_cost_label": "Estimated",
+      "omni_units_display": "0.82",
+      "omni_label": "display proposal, not a Stripe setting"
+    },
+    "allowance_left_cents": 18,
+    "prepaid_credits": 0.0,
+    "plan": "free_temp",
+    "plan_status": "free_ended",
+    "renewal_at": null,
+    "free_period_end": "2027-01-26T06:24:44Z",
+    "settings": {
+      "sample": true,
+      "flag": "OMNI_MEMBERSHIP_PREVIEW",
+      "flag_default": "off",
+      "free_period_days": 30,
+      "free_period_days_label": "sample, not decided",
+      "free_allowance_cents": 100,
+      "free_allowance_usd": "1.00",
+      "free_allowance_label": "sample promotional grant, not money received",
+      "rounding_cents": 1,
+      "rounding_label": "sample rounding rule, not decided",
+      "prices": {
+        "basic_monthly_usd": "2.00",
+        "basic_monthly_trial_days_stripe": 30,
+        "basic_annual_usd": "22.00",
+        "basic_annual_trial": false,
+        "payg_credit_usd": "0.10",
+        "payg_pack_credits": 100,
+        "payg_pack_usd": "10.00",
+        "starter_grant_credits": 50,
+        "note": "Existing Stripe catalog amounts. Preview does not create prices or charges."
+      },
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      },
+      "credit_costs": {
+        "chat": 1.0,
+        "mirror_chat": 1.0,
+        "mission_card": 2.0,
+        "forge_goals": 2.0,
+        "image": 5.0,
+        "mirror_image": 5.0,
+        "video": 25.0,
+        "mirror_video": 25.0,
+        "vistory_propose": 2.0,
+        "sms_segment": 1.0,
+        "sms_ai": 1.0,
+        "email_ai": 1.0
+      },
+      "stripe_trial_preserved": true,
+      "temporary_free_level_separate_from_stripe_trial": true,
+      "auto_charge": false
+    },
+    "events": [
+      {
+        "id": "use_97519265c5ea",
+        "at": "2026-12-27T06:24:44Z",
+        "member_id": "prev_ada",
+        "kind": "chat",
+        "quantity": 1,
+        "provider": "xai",
+        "credits": 1.0,
+        "measured_cost_usd": "0.0020",
+        "measured_cost_cents": 1,
+        "rounding_cents": 0,
+        "equivalent_cost_cents": 1,
+        "equivalent_cost_usd": "0.01",
+        "estimated": true,
+        "funding": "free_allowance",
+        "sample": true
+      },
+      {
+        "id": "use_4cedca173951",
+        "at": "2026-12-27T06:24:44Z",
+        "member_id": "prev_ada",
+        "kind": "sms_segment",
+        "quantity": 1,
+        "provider": "twilio",
+        "credits": 1.0,
+        "measured_cost_usd": "0.0079",
+        "measured_cost_cents": 1,
+        "rounding_cents": 0,
+        "equivalent_cost_cents": 1,
+        "equivalent_cost_usd": "0.01",
+        "estimated": true,
+        "funding": "free_allowance",
+        "sample": true
+      },
+      {
+        "id": "use_94fe9077686c",
+        "at": "2026-12-27T06:24:44Z",
+        "member_id": "prev_ada",
+        "kind": "video",
+        "quantity": 1,
+        "provider": "azure",
+        "credits": 25.0,
+        "measured_cost_usd": "0.2000",
+        "measured_cost_cents": 20,
+        "rounding_cents": 0,
+        "equivalent_cost_cents": 20,
+        "equivalent_cost_usd": "0.20",
+        "estimated": true,
+        "funding": "free_allowance",
+        "sample": true
+      },
+      {
+        "id": "use_fdfaac99ca39",
+        "at": "2026-12-27T06:24:44Z",
+        "member_id": "prev_ada",
+        "kind": "video",
+        "quantity": 1,
+        "provider": "azure",
+        "credits": 25.0,
+        "measured_cost_usd": "0.2000",
+        "measured_cost_cents": 20,
+        "rounding_cents": 0,
+        "equivalent_cost_cents": 20,
+        "equivalent_cost_usd": "0.20",
+        "estimated": true,
+        "funding": "free_allowance",
+        "sample": true
+      },
+      {
+        "id": "use_ad1e2719b3a9",
+        "at": "2026-12-27T06:24:44Z",
+        "member_id": "prev_ada",
+        "kind": "video",
+        "quantity": 1,
+        "provider": "azure",
+        "credits": 25.0,
+        "measured_cost_usd": "0.2000",
+        "measured_cost_cents": 20,
+        "rounding_cents": 0,
+        "equivalent_cost_cents": 20,
+        "equivalent_cost_usd": "0.20",
+        "estimated": true,
+        "funding": "free_allowance",
+        "sample": true
+      },
+      {
+        "id": "use_995a215aa041",
+        "at": "2026-12-27T06:24:44Z",
+        "member_id": "prev_ada",
+        "kind": "video",
+        "quantity": 1,
+        "provider": "azure",
+        "credits": 25.0,
+        "measured_cost_usd": "0.2000",
+        "measured_cost_cents": 20,
+        "rounding_cents": 0,
+        "equivalent_cost_cents": 20,
+        "equivalent_cost_usd": "0.20",
+        "estimated": true,
+        "funding": "free_allowance",
+        "sample": true
+      }
+    ]
+  },
+  "prev_ben": {
+    "ok": true,
+    "sample": true,
+    "estimated": true,
+    "label": "Estimated",
+    "member": {
+      "member_id": "prev_ben",
+      "display_name": "Ben Sample",
+      "sample": true,
+      "joined": true,
+      "joined_at": "2026-12-27T06:24:44Z",
+      "join_payment": null,
+      "plan": "mem_basic_monthly",
+      "plan_status": "active",
+      "billing_interval": "month",
+      "free_started_at": null,
+      "free_ends_at": null,
+      "allowance_left_cents": 0,
+      "allowance_left_usd": "0.00",
+      "prepaid_credits": 49.0,
+      "prepaid_balance_usd": "4.90",
+      "renewal_at": "2027-01-26T06:24:44Z",
+      "core_surfaces_available": true,
+      "core_surfaces": [
+        "profile",
+        "goals",
+        "history",
+        "join",
+        "sign_in",
+        "download_my_data"
+      ],
+      "metered_usage_allowed": true,
+      "auto_charge": false,
+      "profile_kept": true,
+      "goals": [
+        {
+          "id": "g_sample",
+          "title": "Ben Sample sample goal"
+        }
+      ],
+      "history": [
+        {
+          "id": "h_sample",
+          "note": "sample history kept across plan changes"
+        },
+        {
+          "id": "h_92c7f0da",
+          "note": "joined through sample kingdom join flow; no payment"
+        }
+      ],
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      }
+    },
+    "this_period": {
+      "ai_usage_count": 1,
+      "sms_segments": 0,
+      "measured_cost_cents": 1,
+      "measured_cost_usd": "0.01",
+      "rounding_cents": 0,
+      "rounding_usd": "0.00",
+      "equivalent_cost_cents": 1,
+      "equivalent_cost_usd": "0.01",
+      "equivalent_cost_label": "Estimated",
+      "omni_units_display": "0.01",
+      "omni_label": "display proposal, not a Stripe setting"
+    },
+    "allowance_left_cents": 0,
+    "prepaid_credits": 49.0,
+    "plan": "mem_basic_monthly",
+    "plan_status": "active",
+    "renewal_at": "2027-01-26T06:24:44Z",
+    "free_period_end": null,
+    "settings": {
+      "sample": true,
+      "flag": "OMNI_MEMBERSHIP_PREVIEW",
+      "flag_default": "off",
+      "free_period_days": 30,
+      "free_period_days_label": "sample, not decided",
+      "free_allowance_cents": 100,
+      "free_allowance_usd": "1.00",
+      "free_allowance_label": "sample promotional grant, not money received",
+      "rounding_cents": 1,
+      "rounding_label": "sample rounding rule, not decided",
+      "prices": {
+        "basic_monthly_usd": "2.00",
+        "basic_monthly_trial_days_stripe": 30,
+        "basic_annual_usd": "22.00",
+        "basic_annual_trial": false,
+        "payg_credit_usd": "0.10",
+        "payg_pack_credits": 100,
+        "payg_pack_usd": "10.00",
+        "starter_grant_credits": 50,
+        "note": "Existing Stripe catalog amounts. Preview does not create prices or charges."
+      },
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      },
+      "credit_costs": {
+        "chat": 1.0,
+        "mirror_chat": 1.0,
+        "mission_card": 2.0,
+        "forge_goals": 2.0,
+        "image": 5.0,
+        "mirror_image": 5.0,
+        "video": 25.0,
+        "mirror_video": 25.0,
+        "vistory_propose": 2.0,
+        "sms_segment": 1.0,
+        "sms_ai": 1.0,
+        "email_ai": 1.0
+      },
+      "stripe_trial_preserved": true,
+      "temporary_free_level_separate_from_stripe_trial": true,
+      "auto_charge": false
+    },
+    "events": [
+      {
+        "id": "use_4c17463b2466",
+        "at": "2026-12-27T06:24:44Z",
+        "member_id": "prev_ben",
+        "kind": "chat",
+        "quantity": 1,
+        "provider": "xai",
+        "credits": 1.0,
+        "measured_cost_usd": "0.0020",
+        "measured_cost_cents": 1,
+        "rounding_cents": 0,
+        "equivalent_cost_cents": 1,
+        "equivalent_cost_usd": "0.01",
+        "estimated": true,
+        "funding": "prepaid",
+        "sample": true
+      }
+    ]
+  },
+  "prev_cara": {
+    "ok": true,
+    "sample": true,
+    "estimated": true,
+    "label": "Estimated",
+    "member": {
+      "member_id": "prev_cara",
+      "display_name": "Cara Sample",
+      "sample": true,
+      "joined": true,
+      "joined_at": "2026-12-27T06:24:44Z",
+      "join_payment": null,
+      "plan": "mem_basic_annual",
+      "plan_status": "active",
+      "billing_interval": "year",
+      "free_started_at": null,
+      "free_ends_at": null,
+      "allowance_left_cents": 0,
+      "allowance_left_usd": "0.00",
+      "prepaid_credits": 50.0,
+      "prepaid_balance_usd": "5.00",
+      "renewal_at": "2027-12-27T06:24:44Z",
+      "core_surfaces_available": true,
+      "core_surfaces": [
+        "profile",
+        "goals",
+        "history",
+        "join",
+        "sign_in",
+        "download_my_data"
+      ],
+      "metered_usage_allowed": true,
+      "auto_charge": false,
+      "profile_kept": true,
+      "goals": [
+        {
+          "id": "g_sample",
+          "title": "Cara Sample sample goal"
+        }
+      ],
+      "history": [
+        {
+          "id": "h_sample",
+          "note": "sample history kept across plan changes"
+        },
+        {
+          "id": "h_7e3fc29b",
+          "note": "joined through sample kingdom join flow; no payment"
+        },
+        {
+          "id": "h_0b16f8c8",
+          "note": "sample plan change mem_basic_monthly -> mem_basic_annual"
+        }
+      ],
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      }
+    },
+    "this_period": {
+      "ai_usage_count": 0,
+      "sms_segments": 0,
+      "measured_cost_cents": 0,
+      "measured_cost_usd": "0.00",
+      "rounding_cents": 0,
+      "rounding_usd": "0.00",
+      "equivalent_cost_cents": 0,
+      "equivalent_cost_usd": "0.00",
+      "equivalent_cost_label": "Estimated",
+      "omni_units_display": "0.00",
+      "omni_label": "display proposal, not a Stripe setting"
+    },
+    "allowance_left_cents": 0,
+    "prepaid_credits": 50.0,
+    "plan": "mem_basic_annual",
+    "plan_status": "active",
+    "renewal_at": "2027-12-27T06:24:44Z",
+    "free_period_end": null,
+    "settings": {
+      "sample": true,
+      "flag": "OMNI_MEMBERSHIP_PREVIEW",
+      "flag_default": "off",
+      "free_period_days": 30,
+      "free_period_days_label": "sample, not decided",
+      "free_allowance_cents": 100,
+      "free_allowance_usd": "1.00",
+      "free_allowance_label": "sample promotional grant, not money received",
+      "rounding_cents": 1,
+      "rounding_label": "sample rounding rule, not decided",
+      "prices": {
+        "basic_monthly_usd": "2.00",
+        "basic_monthly_trial_days_stripe": 30,
+        "basic_annual_usd": "22.00",
+        "basic_annual_trial": false,
+        "payg_credit_usd": "0.10",
+        "payg_pack_credits": 100,
+        "payg_pack_usd": "10.00",
+        "starter_grant_credits": 50,
+        "note": "Existing Stripe catalog amounts. Preview does not create prices or charges."
+      },
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      },
+      "credit_costs": {
+        "chat": 1.0,
+        "mirror_chat": 1.0,
+        "mission_card": 2.0,
+        "forge_goals": 2.0,
+        "image": 5.0,
+        "mirror_image": 5.0,
+        "video": 25.0,
+        "mirror_video": 25.0,
+        "vistory_propose": 2.0,
+        "sms_segment": 1.0,
+        "sms_ai": 1.0,
+        "email_ai": 1.0
+      },
+      "stripe_trial_preserved": true,
+      "temporary_free_level_separate_from_stripe_trial": true,
+      "auto_charge": false
+    },
+    "events": []
+  },
+  "prev_drew": {
+    "ok": true,
+    "sample": true,
+    "estimated": true,
+    "label": "Estimated",
+    "member": {
+      "member_id": "prev_drew",
+      "display_name": "Drew Sample",
+      "sample": true,
+      "joined": true,
+      "joined_at": "2026-12-27T06:24:44Z",
+      "join_payment": null,
+      "plan": "payg",
+      "plan_status": "active",
+      "billing_interval": null,
+      "free_started_at": null,
+      "free_ends_at": null,
+      "allowance_left_cents": 0,
+      "allowance_left_usd": "0.00",
+      "prepaid_credits": 95.0,
+      "prepaid_balance_usd": "9.50",
+      "renewal_at": null,
+      "core_surfaces_available": true,
+      "core_surfaces": [
+        "profile",
+        "goals",
+        "history",
+        "join",
+        "sign_in",
+        "download_my_data"
+      ],
+      "metered_usage_allowed": true,
+      "auto_charge": false,
+      "profile_kept": true,
+      "goals": [
+        {
+          "id": "g_sample",
+          "title": "Drew Sample sample goal"
+        }
+      ],
+      "history": [
+        {
+          "id": "h_sample",
+          "note": "sample history kept across plan changes"
+        },
+        {
+          "id": "h_da031e51",
+          "note": "joined through sample kingdom join flow; no payment"
+        }
+      ],
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      }
+    },
+    "this_period": {
+      "ai_usage_count": 1,
+      "sms_segments": 0,
+      "measured_cost_cents": 4,
+      "measured_cost_usd": "0.04",
+      "rounding_cents": 0,
+      "rounding_usd": "0.00",
+      "equivalent_cost_cents": 4,
+      "equivalent_cost_usd": "0.04",
+      "equivalent_cost_label": "Estimated",
+      "omni_units_display": "0.04",
+      "omni_label": "display proposal, not a Stripe setting"
+    },
+    "allowance_left_cents": 0,
+    "prepaid_credits": 95.0,
+    "plan": "payg",
+    "plan_status": "active",
+    "renewal_at": null,
+    "free_period_end": null,
+    "settings": {
+      "sample": true,
+      "flag": "OMNI_MEMBERSHIP_PREVIEW",
+      "flag_default": "off",
+      "free_period_days": 30,
+      "free_period_days_label": "sample, not decided",
+      "free_allowance_cents": 100,
+      "free_allowance_usd": "1.00",
+      "free_allowance_label": "sample promotional grant, not money received",
+      "rounding_cents": 1,
+      "rounding_label": "sample rounding rule, not decided",
+      "prices": {
+        "basic_monthly_usd": "2.00",
+        "basic_monthly_trial_days_stripe": 30,
+        "basic_annual_usd": "22.00",
+        "basic_annual_trial": false,
+        "payg_credit_usd": "0.10",
+        "payg_pack_credits": 100,
+        "payg_pack_usd": "10.00",
+        "starter_grant_credits": 50,
+        "note": "Existing Stripe catalog amounts. Preview does not create prices or charges."
+      },
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      },
+      "credit_costs": {
+        "chat": 1.0,
+        "mirror_chat": 1.0,
+        "mission_card": 2.0,
+        "forge_goals": 2.0,
+        "image": 5.0,
+        "mirror_image": 5.0,
+        "video": 25.0,
+        "mirror_video": 25.0,
+        "vistory_propose": 2.0,
+        "sms_segment": 1.0,
+        "sms_ai": 1.0,
+        "email_ai": 1.0
+      },
+      "stripe_trial_preserved": true,
+      "temporary_free_level_separate_from_stripe_trial": true,
+      "auto_charge": false
+    },
+    "events": [
+      {
+        "id": "use_42caa61b6ae8",
+        "at": "2026-12-27T06:24:44Z",
+        "member_id": "prev_drew",
+        "kind": "image",
+        "quantity": 1,
+        "provider": "azure",
+        "credits": 5.0,
+        "measured_cost_usd": "0.0400",
+        "measured_cost_cents": 4,
+        "rounding_cents": 0,
+        "equivalent_cost_cents": 4,
+        "equivalent_cost_usd": "0.04",
+        "estimated": true,
+        "funding": "prepaid",
+        "sample": true
+      }
+    ]
+  },
+  "prev_erin": {
+    "ok": true,
+    "sample": true,
+    "estimated": true,
+    "label": "Estimated",
+    "member": {
+      "member_id": "prev_erin",
+      "display_name": "Erin Sample",
+      "sample": true,
+      "joined": true,
+      "joined_at": "2026-12-27T06:24:44Z",
+      "join_payment": null,
+      "plan": "mem_basic_monthly",
+      "plan_status": "past_due",
+      "billing_interval": "month",
+      "free_started_at": null,
+      "free_ends_at": null,
+      "allowance_left_cents": 0,
+      "allowance_left_usd": "0.00",
+      "prepaid_credits": 50.0,
+      "prepaid_balance_usd": "5.00",
+      "renewal_at": "2027-01-26T06:24:44Z",
+      "core_surfaces_available": true,
+      "core_surfaces": [
+        "profile",
+        "goals",
+        "history",
+        "join",
+        "sign_in",
+        "download_my_data"
+      ],
+      "metered_usage_allowed": true,
+      "auto_charge": false,
+      "profile_kept": true,
+      "goals": [
+        {
+          "id": "g_sample",
+          "title": "Erin Sample sample goal"
+        }
+      ],
+      "history": [
+        {
+          "id": "h_sample",
+          "note": "sample history kept across plan changes"
+        },
+        {
+          "id": "h_465d5806",
+          "note": "joined through sample kingdom join flow; no payment"
+        },
+        {
+          "id": "h_fb2008c7",
+          "note": "sample failed payment; account and data kept"
+        }
+      ],
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      }
+    },
+    "this_period": {
+      "ai_usage_count": 0,
+      "sms_segments": 0,
+      "measured_cost_cents": 0,
+      "measured_cost_usd": "0.00",
+      "rounding_cents": 0,
+      "rounding_usd": "0.00",
+      "equivalent_cost_cents": 0,
+      "equivalent_cost_usd": "0.00",
+      "equivalent_cost_label": "Estimated",
+      "omni_units_display": "0.00",
+      "omni_label": "display proposal, not a Stripe setting"
+    },
+    "allowance_left_cents": 0,
+    "prepaid_credits": 50.0,
+    "plan": "mem_basic_monthly",
+    "plan_status": "past_due",
+    "renewal_at": "2027-01-26T06:24:44Z",
+    "free_period_end": null,
+    "settings": {
+      "sample": true,
+      "flag": "OMNI_MEMBERSHIP_PREVIEW",
+      "flag_default": "off",
+      "free_period_days": 30,
+      "free_period_days_label": "sample, not decided",
+      "free_allowance_cents": 100,
+      "free_allowance_usd": "1.00",
+      "free_allowance_label": "sample promotional grant, not money received",
+      "rounding_cents": 1,
+      "rounding_label": "sample rounding rule, not decided",
+      "prices": {
+        "basic_monthly_usd": "2.00",
+        "basic_monthly_trial_days_stripe": 30,
+        "basic_annual_usd": "22.00",
+        "basic_annual_trial": false,
+        "payg_credit_usd": "0.10",
+        "payg_pack_credits": 100,
+        "payg_pack_usd": "10.00",
+        "starter_grant_credits": 50,
+        "note": "Existing Stripe catalog amounts. Preview does not create prices or charges."
+      },
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      },
+      "credit_costs": {
+        "chat": 1.0,
+        "mirror_chat": 1.0,
+        "mission_card": 2.0,
+        "forge_goals": 2.0,
+        "image": 5.0,
+        "mirror_image": 5.0,
+        "video": 25.0,
+        "mirror_video": 25.0,
+        "vistory_propose": 2.0,
+        "sms_segment": 1.0,
+        "sms_ai": 1.0,
+        "email_ai": 1.0
+      },
+      "stripe_trial_preserved": true,
+      "temporary_free_level_separate_from_stripe_trial": true,
+      "auto_charge": false
+    },
+    "events": []
+  },
+  "prev_finn": {
+    "ok": true,
+    "sample": true,
+    "estimated": true,
+    "label": "Estimated",
+    "member": {
+      "member_id": "prev_finn",
+      "display_name": "Finn Sample",
+      "sample": true,
+      "joined": true,
+      "joined_at": "2026-12-27T06:24:44Z",
+      "join_payment": null,
+      "plan": "mem_basic_monthly",
+      "plan_status": "canceled",
+      "billing_interval": "month",
+      "free_started_at": null,
+      "free_ends_at": null,
+      "allowance_left_cents": 0,
+      "allowance_left_usd": "0.00",
+      "prepaid_credits": 50.0,
+      "prepaid_balance_usd": "5.00",
+      "renewal_at": "2027-01-26T06:24:44Z",
+      "core_surfaces_available": true,
+      "core_surfaces": [
+        "profile",
+        "goals",
+        "history",
+        "join",
+        "sign_in",
+        "download_my_data"
+      ],
+      "metered_usage_allowed": true,
+      "auto_charge": false,
+      "profile_kept": true,
+      "goals": [
+        {
+          "id": "g_sample",
+          "title": "Finn Sample sample goal"
+        }
+      ],
+      "history": [
+        {
+          "id": "h_sample",
+          "note": "sample history kept across plan changes"
+        },
+        {
+          "id": "h_0d171e94",
+          "note": "joined through sample kingdom join flow; no payment"
+        },
+        {
+          "id": "h_000aaef7",
+          "note": "sample cancellation; account and data kept"
+        }
+      ],
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      }
+    },
+    "this_period": {
+      "ai_usage_count": 0,
+      "sms_segments": 0,
+      "measured_cost_cents": 0,
+      "measured_cost_usd": "0.00",
+      "rounding_cents": 0,
+      "rounding_usd": "0.00",
+      "equivalent_cost_cents": 0,
+      "equivalent_cost_usd": "0.00",
+      "equivalent_cost_label": "Estimated",
+      "omni_units_display": "0.00",
+      "omni_label": "display proposal, not a Stripe setting"
+    },
+    "allowance_left_cents": 0,
+    "prepaid_credits": 50.0,
+    "plan": "mem_basic_monthly",
+    "plan_status": "canceled",
+    "renewal_at": "2027-01-26T06:24:44Z",
+    "free_period_end": null,
+    "settings": {
+      "sample": true,
+      "flag": "OMNI_MEMBERSHIP_PREVIEW",
+      "flag_default": "off",
+      "free_period_days": 30,
+      "free_period_days_label": "sample, not decided",
+      "free_allowance_cents": 100,
+      "free_allowance_usd": "1.00",
+      "free_allowance_label": "sample promotional grant, not money received",
+      "rounding_cents": 1,
+      "rounding_label": "sample rounding rule, not decided",
+      "prices": {
+        "basic_monthly_usd": "2.00",
+        "basic_monthly_trial_days_stripe": 30,
+        "basic_annual_usd": "22.00",
+        "basic_annual_trial": false,
+        "payg_credit_usd": "0.10",
+        "payg_pack_credits": 100,
+        "payg_pack_usd": "10.00",
+        "starter_grant_credits": 50,
+        "note": "Existing Stripe catalog amounts. Preview does not create prices or charges."
+      },
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      },
+      "credit_costs": {
+        "chat": 1.0,
+        "mirror_chat": 1.0,
+        "mission_card": 2.0,
+        "forge_goals": 2.0,
+        "image": 5.0,
+        "mirror_image": 5.0,
+        "video": 25.0,
+        "mirror_video": 25.0,
+        "vistory_propose": 2.0,
+        "sms_segment": 1.0,
+        "sms_ai": 1.0,
+        "email_ai": 1.0
+      },
+      "stripe_trial_preserved": true,
+      "temporary_free_level_separate_from_stripe_trial": true,
+      "auto_charge": false
+    },
+    "events": []
+  },
+  "prev_gia": {
+    "ok": true,
+    "sample": true,
+    "estimated": true,
+    "label": "Estimated",
+    "member": {
+      "member_id": "prev_gia",
+      "display_name": "Gia Sample",
+      "sample": true,
+      "joined": true,
+      "joined_at": "2026-12-27T06:24:44Z",
+      "join_payment": null,
+      "plan": "mem_basic_monthly",
+      "plan_status": "refunded",
+      "billing_interval": "month",
+      "free_started_at": null,
+      "free_ends_at": null,
+      "allowance_left_cents": 0,
+      "allowance_left_usd": "0.00",
+      "prepaid_credits": 50.0,
+      "prepaid_balance_usd": "5.00",
+      "renewal_at": "2027-01-26T06:24:44Z",
+      "core_surfaces_available": true,
+      "core_surfaces": [
+        "profile",
+        "goals",
+        "history",
+        "join",
+        "sign_in",
+        "download_my_data"
+      ],
+      "metered_usage_allowed": true,
+      "auto_charge": false,
+      "profile_kept": true,
+      "goals": [
+        {
+          "id": "g_sample",
+          "title": "Gia Sample sample goal"
+        }
+      ],
+      "history": [
+        {
+          "id": "h_sample",
+          "note": "sample history kept across plan changes"
+        },
+        {
+          "id": "h_d48cd87b",
+          "note": "joined through sample kingdom join flow; no payment"
+        }
+      ],
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      }
+    },
+    "this_period": {
+      "ai_usage_count": 0,
+      "sms_segments": 0,
+      "measured_cost_cents": 0,
+      "measured_cost_usd": "0.00",
+      "rounding_cents": 0,
+      "rounding_usd": "0.00",
+      "equivalent_cost_cents": 0,
+      "equivalent_cost_usd": "0.00",
+      "equivalent_cost_label": "Estimated",
+      "omni_units_display": "0.00",
+      "omni_label": "display proposal, not a Stripe setting"
+    },
+    "allowance_left_cents": 0,
+    "prepaid_credits": 50.0,
+    "plan": "mem_basic_monthly",
+    "plan_status": "refunded",
+    "renewal_at": "2027-01-26T06:24:44Z",
+    "free_period_end": null,
+    "settings": {
+      "sample": true,
+      "flag": "OMNI_MEMBERSHIP_PREVIEW",
+      "flag_default": "off",
+      "free_period_days": 30,
+      "free_period_days_label": "sample, not decided",
+      "free_allowance_cents": 100,
+      "free_allowance_usd": "1.00",
+      "free_allowance_label": "sample promotional grant, not money received",
+      "rounding_cents": 1,
+      "rounding_label": "sample rounding rule, not decided",
+      "prices": {
+        "basic_monthly_usd": "2.00",
+        "basic_monthly_trial_days_stripe": 30,
+        "basic_annual_usd": "22.00",
+        "basic_annual_trial": false,
+        "payg_credit_usd": "0.10",
+        "payg_pack_credits": 100,
+        "payg_pack_usd": "10.00",
+        "starter_grant_credits": 50,
+        "note": "Existing Stripe catalog amounts. Preview does not create prices or charges."
+      },
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      },
+      "credit_costs": {
+        "chat": 1.0,
+        "mirror_chat": 1.0,
+        "mission_card": 2.0,
+        "forge_goals": 2.0,
+        "image": 5.0,
+        "mirror_image": 5.0,
+        "video": 25.0,
+        "mirror_video": 25.0,
+        "vistory_propose": 2.0,
+        "sms_segment": 1.0,
+        "sms_ai": 1.0,
+        "email_ai": 1.0
+      },
+      "stripe_trial_preserved": true,
+      "temporary_free_level_separate_from_stripe_trial": true,
+      "auto_charge": false
+    },
+    "events": []
+  }
+}

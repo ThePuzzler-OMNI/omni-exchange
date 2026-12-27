@@ -1,0 +1,414 @@
+{
+  "ok": true,
+  "sample": true,
+  "members": [
+    {
+      "member_id": "prev_ada",
+      "display_name": "Ada Sample",
+      "sample": true,
+      "joined": true,
+      "joined_at": "2026-12-27T06:24:44Z",
+      "join_payment": null,
+      "plan": "free_temp",
+      "plan_status": "free_ended",
+      "billing_interval": null,
+      "free_started_at": "2026-12-27T06:24:44Z",
+      "free_ends_at": "2027-01-26T06:24:44Z",
+      "allowance_left_cents": 18,
+      "allowance_left_usd": "0.18",
+      "prepaid_credits": 0.0,
+      "prepaid_balance_usd": "0.00",
+      "renewal_at": null,
+      "core_surfaces_available": true,
+      "core_surfaces": [
+        "profile",
+        "goals",
+        "history",
+        "join",
+        "sign_in",
+        "download_my_data"
+      ],
+      "metered_usage_allowed": false,
+      "auto_charge": false,
+      "profile_kept": true,
+      "goals": [
+        {
+          "id": "g_sample",
+          "title": "Ada Sample sample goal"
+        }
+      ],
+      "history": [
+        {
+          "id": "h_sample",
+          "note": "sample history kept across plan changes"
+        },
+        {
+          "id": "h_35db927f",
+          "note": "joined through sample kingdom join flow; no payment"
+        },
+        {
+          "id": "h_98dde0e5",
+          "note": "temporary free period ended; account, profile, goals, history, and data kept"
+        }
+      ],
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      }
+    },
+    {
+      "member_id": "prev_ben",
+      "display_name": "Ben Sample",
+      "sample": true,
+      "joined": true,
+      "joined_at": "2026-12-27T06:24:44Z",
+      "join_payment": null,
+      "plan": "mem_basic_monthly",
+      "plan_status": "active",
+      "billing_interval": "month",
+      "free_started_at": null,
+      "free_ends_at": null,
+      "allowance_left_cents": 0,
+      "allowance_left_usd": "0.00",
+      "prepaid_credits": 49.0,
+      "prepaid_balance_usd": "4.90",
+      "renewal_at": "2027-01-26T06:24:44Z",
+      "core_surfaces_available": true,
+      "core_surfaces": [
+        "profile",
+        "goals",
+        "history",
+        "join",
+        "sign_in",
+        "download_my_data"
+      ],
+      "metered_usage_allowed": true,
+      "auto_charge": false,
+      "profile_kept": true,
+      "goals": [
+        {
+          "id": "g_sample",
+          "title": "Ben Sample sample goal"
+        }
+      ],
+      "history": [
+        {
+          "id": "h_sample",
+          "note": "sample history kept across plan changes"
+        },
+        {
+          "id": "h_92c7f0da",
+          "note": "joined through sample kingdom join flow; no payment"
+        }
+      ],
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      }
+    },
+    {
+      "member_id": "prev_cara",
+      "display_name": "Cara Sample",
+      "sample": true,
+      "joined": true,
+      "joined_at": "2026-12-27T06:24:44Z",
+      "join_payment": null,
+      "plan": "mem_basic_annual",
+      "plan_status": "active",
+      "billing_interval": "year",
+      "free_started_at": null,
+      "free_ends_at": null,
+      "allowance_left_cents": 0,
+      "allowance_left_usd": "0.00",
+      "prepaid_credits": 50.0,
+      "prepaid_balance_usd": "5.00",
+      "renewal_at": "2027-12-27T06:24:44Z",
+      "core_surfaces_available": true,
+      "core_surfaces": [
+        "profile",
+        "goals",
+        "history",
+        "join",
+        "sign_in",
+        "download_my_data"
+      ],
+      "metered_usage_allowed": true,
+      "auto_charge": false,
+      "profile_kept": true,
+      "goals": [
+        {
+          "id": "g_sample",
+          "title": "Cara Sample sample goal"
+        }
+      ],
+      "history": [
+        {
+          "id": "h_sample",
+          "note": "sample history kept across plan changes"
+        },
+        {
+          "id": "h_7e3fc29b",
+          "note": "joined through sample kingdom join flow; no payment"
+        },
+        {
+          "id": "h_0b16f8c8",
+          "note": "sample plan change mem_basic_monthly -> mem_basic_annual"
+        }
+      ],
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      }
+    },
+    {
+      "member_id": "prev_drew",
+      "display_name": "Drew Sample",
+      "sample": true,
+      "joined": true,
+      "joined_at": "2026-12-27T06:24:44Z",
+      "join_payment": null,
+      "plan": "payg",
+      "plan_status": "active",
+      "billing_interval": null,
+      "free_started_at": null,
+      "free_ends_at": null,
+      "allowance_left_cents": 0,
+      "allowance_left_usd": "0.00",
+      "prepaid_credits": 95.0,
+      "prepaid_balance_usd": "9.50",
+      "renewal_at": null,
+      "core_surfaces_available": true,
+      "core_surfaces": [
+        "profile",
+        "goals",
+        "history",
+        "join",
+        "sign_in",
+        "download_my_data"
+      ],
+      "metered_usage_allowed": true,
+      "auto_charge": false,
+      "profile_kept": true,
+      "goals": [
+        {
+          "id": "g_sample",
+          "title": "Drew Sample sample goal"
+        }
+      ],
+      "history": [
+        {
+          "id": "h_sample",
+          "note": "sample history kept across plan changes"
+        },
+        {
+          "id": "h_da031e51",
+          "note": "joined through sample kingdom join flow; no payment"
+        }
+      ],
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      }
+    },
+    {
+      "member_id": "prev_erin",
+      "display_name": "Erin Sample",
+      "sample": true,
+      "joined": true,
+      "joined_at": "2026-12-27T06:24:44Z",
+      "join_payment": null,
+      "plan": "mem_basic_monthly",
+      "plan_status": "past_due",
+      "billing_interval": "month",
+      "free_started_at": null,
+      "free_ends_at": null,
+      "allowance_left_cents": 0,
+      "allowance_left_usd": "0.00",
+      "prepaid_credits": 50.0,
+      "prepaid_balance_usd": "5.00",
+      "renewal_at": "2027-01-26T06:24:44Z",
+      "core_surfaces_available": true,
+      "core_surfaces": [
+        "profile",
+        "goals",
+        "history",
+        "join",
+        "sign_in",
+        "download_my_data"
+      ],
+      "metered_usage_allowed": true,
+      "auto_charge": false,
+      "profile_kept": true,
+      "goals": [
+        {
+          "id": "g_sample",
+          "title": "Erin Sample sample goal"
+        }
+      ],
+      "history": [
+        {
+          "id": "h_sample",
+          "note": "sample history kept across plan changes"
+        },
+        {
+          "id": "h_465d5806",
+          "note": "joined through sample kingdom join flow; no payment"
+        },
+        {
+          "id": "h_fb2008c7",
+          "note": "sample failed payment; account and data kept"
+        }
+      ],
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      }
+    },
+    {
+      "member_id": "prev_finn",
+      "display_name": "Finn Sample",
+      "sample": true,
+      "joined": true,
+      "joined_at": "2026-12-27T06:24:44Z",
+      "join_payment": null,
+      "plan": "mem_basic_monthly",
+      "plan_status": "canceled",
+      "billing_interval": "month",
+      "free_started_at": null,
+      "free_ends_at": null,
+      "allowance_left_cents": 0,
+      "allowance_left_usd": "0.00",
+      "prepaid_credits": 50.0,
+      "prepaid_balance_usd": "5.00",
+      "renewal_at": "2027-01-26T06:24:44Z",
+      "core_surfaces_available": true,
+      "core_surfaces": [
+        "profile",
+        "goals",
+        "history",
+        "join",
+        "sign_in",
+        "download_my_data"
+      ],
+      "metered_usage_allowed": true,
+      "auto_charge": false,
+      "profile_kept": true,
+      "goals": [
+        {
+          "id": "g_sample",
+          "title": "Finn Sample sample goal"
+        }
+      ],
+      "history": [
+        {
+          "id": "h_sample",
+          "note": "sample history kept across plan changes"
+        },
+        {
+          "id": "h_0d171e94",
+          "note": "joined through sample kingdom join flow; no payment"
+        },
+        {
+          "id": "h_000aaef7",
+          "note": "sample cancellation; account and data kept"
+        }
+      ],
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      }
+    },
+    {
+      "member_id": "prev_gia",
+      "display_name": "Gia Sample",
+      "sample": true,
+      "joined": true,
+      "joined_at": "2026-12-27T06:24:44Z",
+      "join_payment": null,
+      "plan": "mem_basic_monthly",
+      "plan_status": "refunded",
+      "billing_interval": "month",
+      "free_started_at": null,
+      "free_ends_at": null,
+      "allowance_left_cents": 0,
+      "allowance_left_usd": "0.00",
+      "prepaid_credits": 50.0,
+      "prepaid_balance_usd": "5.00",
+      "renewal_at": "2027-01-26T06:24:44Z",
+      "core_surfaces_available": true,
+      "core_surfaces": [
+        "profile",
+        "goals",
+        "history",
+        "join",
+        "sign_in",
+        "download_my_data"
+      ],
+      "metered_usage_allowed": true,
+      "auto_charge": false,
+      "profile_kept": true,
+      "goals": [
+        {
+          "id": "g_sample",
+          "title": "Gia Sample sample goal"
+        }
+      ],
+      "history": [
+        {
+          "id": "h_sample",
+          "note": "sample history kept across plan changes"
+        },
+        {
+          "id": "h_d48cd87b",
+          "note": "joined through sample kingdom join flow; no payment"
+        }
+      ],
+      "omni_display_proposal": {
+        "label": "display proposal, not a Stripe setting",
+        "one_omni_usd_equivalent": "1.00",
+        "one_credit_usd": "0.10",
+        "credits_per_omni": 10,
+        "no_wallets": true,
+        "no_transfers": true,
+        "no_conversion": true,
+        "no_public_token": true
+      }
+    }
+  ]
+}

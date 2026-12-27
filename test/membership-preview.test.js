@@ -1,0 +1,125 @@
+/**
+ * Membership preview flag, preservation, and sample-data safety.
+ * Run: node --test test/membership-preview.test.js
+ */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const preview = require('../js/membership-preview.js');
+
+const ROOT = path.join(__dirname, '..');
+
+test('flag stays off unless localhost and the flag file is on', () => {
+  assert.equal(
+    preview.flagEnabled({
+      window: { OMNI_MEMBERSHIP_PREVIEW: true },
+      location: { hostname: 'omniexchange.org' },
+    }),
+    false
+  );
+  assert.equal(
+    preview.flagEnabled({
+      window: { OMNI_MEMBERSHIP_PREVIEW: true },
+      location: { hostname: 'omni-exchange-git-preview.vercel.app' },
+    }),
+    false
+  );
+  assert.equal(
+    preview.flagEnabled({
+      window: { OMNI_MEMBERSHIP_PREVIEW: false },
+      location: { hostname: '127.0.0.1' },
+    }),
+    false
+  );
+  assert.equal(
+    preview.flagEnabled({
+      window: { OMNI_MEMBERSHIP_PREVIEW: true },
+      location: { hostname: '127.0.0.1' },
+    }),
+    true
+  );
+});
+
+test('hub usage URL follows the profile hash convention', () => {
+  assert.equal(
+    preview.HUB_USAGE_URL,
+    'https://onemissionnetworkandinstitute.org/profile.html#my-usage'
+  );
+  assert.match(preview.HUB_STEWARD_LOGIN, /login\.html\?admin=1/);
+  assert.match(preview.HUB_STEWARD_LOGIN, /MasterPuzzlerCmdCntr/);
+});
+
+test('website code does not embed admin secrets or sample session tokens', () => {
+  const files = [
+    'js/membership-preview.js',
+    'js/membership-preview-flag.js',
+    'ledger.html',
+    'my-usage.html',
+    'scripts/local-preview.js',
+  ];
+  for (const rel of files) {
+    const text = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    assert.equal(/OMNI_ADMIN_SECRET\s*[:=]\s*['"][^'"]+['"]/.test(text), false, rel);
+    assert.equal(/session_token/.test(text), false, rel);
+    assert.equal(/preview_[A-Za-z0-9]{20,}/.test(text), false, rel);
+    assert.equal(/X-OMNI-Admin-Secret['"]?\s*:/.test(text), false, rel);
+    assert.equal(text.includes('onemission-omni-chat.azurewebsites.net/api/membership-preview'), false, rel);
+  }
+});
+
+test('sample fixtures are fictional, labeled, and balanced', () => {
+  const ledger = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/fixtures/ledger.json'), 'utf8'));
+  const members = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/fixtures/members.json'), 'utf8'));
+  assert.equal(ledger.sample, true);
+  assert.equal(ledger.trial_balance.balanced, true);
+  assert.equal(ledger.trial_balance.total_debit_cents, ledger.trial_balance.total_credit_cents);
+  assert.ok(ledger.subscription_inflows.length > 0);
+  assert.ok(ledger.payments_and_topups.length > 0);
+  assert.ok(ledger.fees.length > 0);
+  assert.ok(ledger.costs_by_provider.azure_measured_cents > 0);
+  assert.ok(ledger.costs_by_provider.xai_measured_cents > 0);
+  assert.ok(ledger.costs_by_provider.twilio_measured_cents > 0);
+  assert.ok(Array.isArray(ledger.usage));
+  assert.ok(ledger.rounding);
+  assert.ok(ledger.free_level_status.length > 0);
+  assert.ok(ledger.omni_tracking_units);
+  assert.ok(ledger.reconciliation_exceptions.length > 0);
+  const blob = JSON.stringify({ ledger, members });
+  assert.equal(blob.includes('@example.test'), false);
+  assert.equal(blob.includes('session_token'), false);
+  for (const m of members.members) {
+    assert.match(m.display_name, /Sample$/);
+    assert.equal(m.sample, true);
+  }
+});
+
+test('existing public pages and nav registry are preserved', () => {
+  const pages = [
+    'index.html',
+    'traces.html',
+    'items-sent.html',
+    'books.html',
+    'rules.html',
+    'refused.html',
+    'network.html',
+  ];
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(ROOT, page), 'utf8');
+    assert.match(html, /js\/site-chrome\.js/);
+    assert.match(html, /Sign in|data-site-chrome/);
+  }
+  const registry = JSON.parse(fs.readFileSync(path.join(ROOT, 'site-registry.json'), 'utf8'));
+  const labels = registry.chrome.nav.map((n) => n.label);
+  assert.deepEqual(labels, ['Traces', 'Items sent', 'Books', 'Rules', 'Refused', 'Network', 'Join']);
+  const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+  assert.equal(sitemap.includes('ledger.html'), false);
+  assert.equal(sitemap.includes('my-usage.html'), false);
+  const books = fs.readFileSync(path.join(ROOT, 'books.html'), 'utf8');
+  assert.match(books, /profile\.html\?tab=usage/);
+});
+
+test('flag file defaults off', () => {
+  const flag = fs.readFileSync(path.join(ROOT, 'js/membership-preview-flag.js'), 'utf8');
+  assert.match(flag, /OMNI_MEMBERSHIP_PREVIEW = false/);
+});
