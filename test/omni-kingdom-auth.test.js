@@ -599,7 +599,14 @@ test('flag on stores a steward session in sessionStorage and keeps ordinary sign
   assert.equal(stewardCall.url.includes('handoff-token-value'), false);
   assert.equal(stewardCall.opts.method, 'POST');
   assert.equal(stewardCall.opts.credentials, 'omit');
-  assert.equal(stewardCall.opts.headers['Content-Type'], 'application/json');
+  assert.equal(stewardCall.opts.headers['Content-Type'], 'text/plain');
+  assert.equal(stewardCall.opts.headers.Accept, 'application/json');
+  const memberCall = calls.find((c) => c.url === auth.MEMBER_SESSION_URL);
+  assert.ok(memberCall);
+  assert.equal(memberCall.opts.headers['Content-Type'], 'text/plain');
+  assert.equal(memberCall.opts.method, 'POST');
+  assert.deepEqual(JSON.parse(memberCall.opts.body), { token: 'handoff-token-value' });
+  assert.equal(memberCall.url.includes('handoff-token-value'), false);
   assert.deepEqual(JSON.parse(stewardCall.opts.body), { token: 'handoff-token-value' });
   assert.equal(verifyCall.opts.headers['Content-Type'], 'text/plain');
   assert.equal(storage.getItem(auth.SESSION_KEY).includes('handoff-token-value'), false);

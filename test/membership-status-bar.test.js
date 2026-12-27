@@ -36,6 +36,22 @@ test('paid sample member shows plan and renewal, not a new free enrollment', () 
   assert.equal(model.membership.existingMember, false);
 });
 
+test('live overlay member data is not labeled as a fictional sample', () => {
+  const model = bar.statusBarModel(
+    {
+      sample: true,
+      plan: 'mem_basic',
+      prepaid_credits: 42,
+      member: { live_overlay: true, sample: true, plan: 'mem_basic', prepaid_credits: 42 },
+      this_period: { equivalent_cost_usd: '0.06' },
+    },
+    { sample: true, member: { live_overlay: true } },
+    { sample: true }
+  );
+  assert.equal(model.sample, false);
+  assert.equal(model.membership.existingMember, true);
+});
+
 test('existing members are not described as newly enrolled in the temporary free level', () => {
   const model = bar.statusBarModel(
     {
@@ -96,7 +112,14 @@ test('status bar stays behind the preview flag and does not trust display-only s
   assert.match(js, /usageCredentials/);
   assert.match(js, /stewardCredentials/);
   assert.match(js, /ledger\.html/);
-  assert.match(js, /Fictional sample data/);
+  assert.match(js, /oms-sample">Sample/);
+  assert.match(js, /omni-preview-sessions-ready/);
+  assert.match(js, /__omniHandoffPending/);
+  assert.equal(js.includes('Fictional sample data'), false);
+  const authJs = fs.readFileSync(path.join(ROOT, 'js/omni-kingdom-auth.js'), 'utf8');
+  assert.match(authJs, /handoff\/member-session/);
+  assert.match(authJs, /Content-Type': 'text\/plain'/);
+  assert.equal(authJs.includes("Content-Type': 'application/json'"), false);
   assert.equal(js.includes('member_id='), false);
   assert.equal(/session_token/.test(js), false);
   const pages = ['index.html', 'traces.html', 'books.html', 'network.html'];

@@ -347,7 +347,7 @@
         cache: 'no-store',
         credentials: 'omit',
         headers: {
-          'Content-Type': 'application/json',
+          'Content-Type': 'text/plain',
           Accept: 'application/json',
         },
         body: JSON.stringify({ token: token }),
@@ -483,6 +483,9 @@
     if (token.length > MAX_TOKEN_LEN || typeof env.fetch !== 'function') {
       return Promise.resolve({ status: 'rejected' });
     }
+    try {
+      if (typeof window !== 'undefined') window.__omniHandoffPending = true;
+    } catch (e) {}
     var previewPending = requestPreviewSessions(env, token);
     var verifyPending = env.fetch(hubUrl(env, '/api/kingdom/handoff/verify'), {
       method: 'POST',
@@ -535,6 +538,17 @@
         }
         clearPreviewSessions(sessionStore(env));
         return { status: 'rejected' };
+      })
+      .then(function (result) {
+        try {
+          if (typeof window !== 'undefined') {
+            window.__omniHandoffPending = false;
+            if (typeof document !== 'undefined' && document.dispatchEvent && typeof Event === 'function') {
+              document.dispatchEvent(new Event('omni-preview-sessions-ready'));
+            }
+          }
+        } catch (e) {}
+        return result;
       });
   }
 

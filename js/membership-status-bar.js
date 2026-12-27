@@ -123,6 +123,7 @@
     var plan = pick(usage, ['plan']) || pick(member, ['plan']) || pick(me, ['plan']) || existing.plan_tier;
     var status = pick(usage, ['plan_status']) || pick(member, ['plan_status']) || existing.stripe_subscription_status;
     var liveOverlay = !!(member.live_overlay || usage.live_overlay || me.live_overlay);
+    var sampleView = opts.sample === true && !liveOverlay;
     var temporaryFree = String(plan || '') === 'free_temp' && !liveOverlay;
     var stripeTrial =
       String(status || '').toLowerCase() === 'trialing' ||
@@ -170,7 +171,7 @@
     }
 
     return {
-      sample: opts.sample === true,
+      sample: sampleView,
       membership: {
         title: membershipTitle,
         subtitle: membershipSub,
@@ -437,7 +438,7 @@
       esc(title) +
       '</h2>' +
       body +
-      (model.sample ? '<p>Fictional sample data for local review.</p>' : '') +
+      (model.sample ? '<p>Sample</p>' : '') +
       '<a class="oms-history" href="my-usage.html">View usage history</a>' +
       '</div>'
     );
@@ -520,13 +521,13 @@
     var desktop = document.createElement('div');
     desktop.className = 'oms-desktop';
     desktop.setAttribute('data-oms-host', 'desktop');
-    desktop.innerHTML = barHtml(model, stewardIcon) + (model.sample ? '<p class="oms-sample">Fictional sample data</p>' : '');
+    desktop.innerHTML = barHtml(model, stewardIcon) + (model.sample ? '<p class="oms-sample">Sample</p>' : '');
     if (header && header.parentNode) header.parentNode.insertBefore(desktop, header.nextSibling);
     else document.body.insertBefore(desktop, document.body.firstChild);
     var mobile = document.createElement('div');
     mobile.className = 'oms-mobile';
     mobile.setAttribute('data-oms-host', 'mobile');
-    mobile.innerHTML = (model.sample ? '<p class="oms-sample">Fictional sample data</p>' : '') + barHtml(model, stewardIcon);
+    mobile.innerHTML = (model.sample ? '<p class="oms-sample">Sample</p>' : '') + barHtml(model, stewardIcon);
     document.body.appendChild(mobile);
     document.body.classList.add('oms-mobile-pad');
     bindHost(desktop);
@@ -560,6 +561,7 @@
       clearBar();
       return;
     }
+    if (typeof window !== 'undefined' && window.__omniHandoffPending) return;
     var sample = localSampleOn();
     var creds = usageCredentials();
     if (!sample && !creds.present) {
@@ -587,7 +589,13 @@
         }
         var me = pair[1].ok ? pair[1].data || {} : {};
         if (sample && me.member) usage.member = usage.member || me.member;
-        renderBar(statusBarModel(usage, me, { sample: sample }), !sample && stewardPresent());
+        var live = !!(
+          (usage.member && usage.member.live_overlay) ||
+          usage.live_overlay ||
+          (me.member && me.member.live_overlay) ||
+          me.live_overlay
+        );
+        renderBar(statusBarModel(usage, me, { sample: sample && !live }), stewardPresent());
       })
       .catch(function () {
         renderRefresh('Membership numbers are unavailable right now.');
@@ -618,6 +626,9 @@
         if (link) clearBar();
       });
       window.addEventListener('pageshow', function () {
+        loadAndRender();
+      });
+      document.addEventListener('omni-preview-sessions-ready', function () {
         loadAndRender();
       });
     });
