@@ -43,7 +43,7 @@ Smoke after deploy: open https://omniexchange.org/ · desktop hamburger visible 
 
 ## Membership preview (off by default)
 
-Flag: `OMNI_MEMBERSHIP_PREVIEW`. Default **off**. Production hostnames never enable the new UI.
+Flag: `OMNI_MEMBERSHIP_PREVIEW`. Default **off**. The committed flag file stays off. On `omniexchange.org` and `www.omniexchange.org`, Exchange enables the preview UI only when `GET https://onemission-omni-chat.azurewebsites.net/api/membership-preview/status` returns the enabled preview status. If that status is missing, 404, or unavailable, the preview stays closed. Sample data and the labeled sample review stay localhost-only.
 
 Local review for Tim, with clearly labeled fictional sample data:
 
@@ -53,7 +53,11 @@ node scripts/local-preview.js --enable-preview
 
 Then open http://127.0.0.1:5500. Steward ledger: `/ledger.html`. Member usage door: `/my-usage.html`, which also links to https://onemissionnetworkandinstitute.org/profile.html#my-usage.
 
-The ledger calls `GET /api/membership-preview/admin/ledger` with the existing hub member session or Google ID token. A display-only Exchange session cannot open it. Steward sign-in returns to `/ledger.html` through the existing kingdom handoff, with no token in the ledger URL. The current hub handoff verify response returns only a display name, so a steward still cannot open the ledger until the hub returns a steward credential in that verify body. On localhost, Tim can also open the labeled local sample-data review. The local server never sends preview writes to the live backend. Website code never embeds `OMNI_ADMIN_SECRET` or sample session tokens. Steward authorization remains the existing One Mission steward sign-in (`login.html?admin=1`).
+The ledger calls `GET /api/membership-preview/admin/ledger` with a short-lived steward session from `POST /api/kingdom/handoff/steward-session`, or with an existing verified OMNI member session or verified Google identity. Steward access requires verified Google identity or that existing verified member session. Microsoft and X email cannot grant it. The kingdom handoff verify response is still display-only (`{ ok, name, prov, exp }`) and is not ledger proof. Steward sign-in returns to `/ledger.html` through the existing kingdom handoff, with no token in the ledger URL. When the preview is on, Exchange sends the handoff token to the hub and stores the returned steward session only in `sessionStorage`.
+
+Microsoft and X members can see their own usage. Exchange asks the hub for `POST /api/kingdom/handoff/member-session` and, when the sign-in is linked to an existing account, calls `GET /api/membership-preview/me/usage` with that member session. That member session cannot open the steward ledger. If the sign-in is not linked, Exchange tells the member to complete the existing verification flow.
+
+On localhost, Tim can also open the labeled local sample-data review. Local preview may use a local hub for the whole handoff. The local server never sends preview writes to the live backend. Website code never embeds `OMNI_ADMIN_SECRET` or sample session tokens.
 
 Default local serve, flag off:
 

@@ -445,6 +445,10 @@ test('signed-in paint shows the first name and Sign out, and Sign out clears the
     auth.STEWARD_SESSION_KEY,
     JSON.stringify({ session_token: 'steward-session-example', expires_at: Date.now() + 60000 })
   );
+  sessionStorage.setItem(
+    auth.MEMBER_SESSION_KEY,
+    JSON.stringify({ session_token: 'member-session-example', role: 'member', expires_at: 0 })
+  );
   const box = auth.paint(doc, { location: here, storage, sessionStorage });
   const name = box.querySelector('a[data-omni-kingdom-link="name"]');
   const out = box.querySelector('a[data-omni-kingdom-link="out"]');
@@ -456,6 +460,7 @@ test('signed-in paint shows the first name and Sign out, and Sign out clears the
   out.click();
   assert.equal(storage.getItem(auth.SESSION_KEY), null);
   assert.equal(sessionStorage.getItem(auth.STEWARD_SESSION_KEY), null);
+  assert.equal(sessionStorage.getItem(auth.MEMBER_SESSION_KEY), null);
 });
 
 test('an email-shaped name is not shown; Sign out still is', () => {
@@ -505,10 +510,15 @@ test('expired local session paints Sign in', () => {
     auth.STEWARD_SESSION_KEY,
     JSON.stringify({ session_token: 'steward-session-example', expires_at: Date.now() + 60000 })
   );
+  sessionStorage.setItem(
+    auth.MEMBER_SESSION_KEY,
+    JSON.stringify({ session_token: 'member-session-example', role: 'member', expires_at: 0 })
+  );
   const box = auth.paint(doc, { location: here, storage, sessionStorage });
   assert.equal(box.querySelector('a').textContent, 'Sign in');
   assert.equal(storage.getItem(auth.SESSION_KEY), null);
   assert.equal(sessionStorage.getItem(auth.STEWARD_SESSION_KEY), null);
+  assert.equal(sessionStorage.getItem(auth.MEMBER_SESSION_KEY), null);
 });
 
 test('flag off keeps the existing verify handoff and does not request a steward session', async () => {
@@ -560,8 +570,18 @@ test('flag on stores a steward session in sessionStorage and keeps ordinary sign
               ok: true,
               role: 'steward',
               session_token: 'steward-session-example',
+              token_type: 'preview_steward',
               expires_at: now + 900000,
+              ttl_sec: 900,
+              origin: 'https://omniexchange.org',
             }),
+        });
+      }
+      if (url === auth.MEMBER_SESSION_URL) {
+        return Promise.resolve({
+          ok: false,
+          status: 403,
+          json: () => Promise.resolve({ ok: false }),
         });
       }
       return Promise.resolve({
@@ -571,7 +591,7 @@ test('flag on stores a steward session in sessionStorage and keeps ordinary sign
     },
   });
   assert.equal(result.status, 'signed-in');
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 3);
   const stewardCall = calls.find((c) => c.url === auth.STEWARD_SESSION_URL);
   const verifyCall = calls.find((c) => c.url === auth.VERIFY_URL);
   assert.ok(stewardCall);
@@ -608,6 +628,18 @@ test('ordinary members still sign in when steward-session returns 403', async ()
           json: () => Promise.resolve({ ok: false, detail: 'Steward only' }),
         });
       }
+      if (url === auth.MEMBER_SESSION_URL) {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              ok: true,
+              role: 'member',
+              session_token: 'member-session-example',
+              token_type: 'preview_member',
+            }),
+        });
+      }
       return Promise.resolve({
         ok: true,
         json: () => Promise.resolve({ ok: true, name: 'Ada Lovelace', prov: 'aad', exp: 9 }),
@@ -616,6 +648,40 @@ test('ordinary members still sign in when steward-session returns 403', async ()
   });
   assert.equal(result.status, 'signed-in');
   assert.equal(auth.readSession(storage, 50).name, 'Ada Lovelace');
+  assert.equal(sessionStorage.getItem(auth.STEWARD_SESSION_KEY), null);
+  const member = JSON.parse(sessionStorage.getItem(auth.MEMBER_SESSION_KEY));
+  assert.equal(member.session_token, 'member-session-example');
+  assert.equal(member.role, 'member');
+  assert.equal(storage.getItem(auth.MEMBER_SESSION_KEY), null);
+});
+
+test('unlinked member-session marks verification needed and does not store a session', async () => {
+  const storage = memStorage();
+  const sessionStorage = memStorage();
+  const result = await auth.consumeHandoff({
+    location: { pathname: '/my-usage', search: '', hash: '#omni_handoff=member-token' },
+    storage,
+    sessionStorage,
+    previewEnabled: true,
+    now: 50,
+    replaceUrl() {},
+    fetch(url) {
+      if (url === auth.STEWARD_SESSION_URL || url === auth.MEMBER_SESSION_URL) {
+        return Promise.resolve({
+          ok: false,
+          status: 403,
+          json: () => Promise.resolve({ ok: false }),
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve({ ok: true, name: 'Ada Lovelace', prov: 'x', exp: 9 }),
+      });
+    },
+  });
+  assert.equal(result.status, 'signed-in');
+  assert.equal(sessionStorage.getItem(auth.MEMBER_SESSION_KEY), null);
+  assert.equal(sessionStorage.getItem(auth.MEMBER_UNLINKED_KEY), '1');
   assert.equal(sessionStorage.getItem(auth.STEWARD_SESSION_KEY), null);
 });
 

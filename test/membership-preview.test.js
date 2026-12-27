@@ -10,7 +10,7 @@ const preview = require('../js/membership-preview.js');
 
 const ROOT = path.join(__dirname, '..');
 
-test('flag stays off unless localhost and the flag file is on', () => {
+test('preview stays off until the backend status enables it, except localhost sample review', () => {
   assert.equal(
     preview.flagEnabled({
       window: { OMNI_MEMBERSHIP_PREVIEW: true },
@@ -20,8 +20,16 @@ test('flag stays off unless localhost and the flag file is on', () => {
   );
   assert.equal(
     preview.flagEnabled({
+      window: { OMNI_MEMBERSHIP_PREVIEW: false, __omniPreviewStatusOn: true },
+      location: { hostname: 'omniexchange.org' },
+    }),
+    true
+  );
+  assert.equal(
+    preview.flagEnabled({
       window: { OMNI_MEMBERSHIP_PREVIEW: true },
       location: { hostname: 'omni-exchange-git-preview.vercel.app' },
+      statusEnabled: true,
     }),
     false
   );
@@ -39,6 +47,54 @@ test('flag stays off unless localhost and the flag file is on', () => {
     }),
     true
   );
+  assert.equal(preview.statusAllowsPreview(404, { detail: 'Not Found' }), false);
+  assert.equal(
+    preview.statusAllowsPreview(200, {
+      ok: true,
+      preview: true,
+      sample: true,
+      flag: 'OMNI_MEMBERSHIP_PREVIEW',
+    }),
+    true
+  );
+  assert.equal(preview.statusAllowsPreview(200, { ok: true, preview: false }), false);
+});
+
+test('status probe fails closed when the backend is unavailable', async () => {
+  const off = await preview.whenReady({
+    forceProbe: true,
+    window: { OMNI_MEMBERSHIP_PREVIEW: false },
+    location: { hostname: 'omniexchange.org' },
+    fetch() {
+      return Promise.reject(new Error('offline'));
+    },
+  });
+  assert.equal(off, false);
+  const missing = await preview.whenReady({
+    forceProbe: true,
+    window: { OMNI_MEMBERSHIP_PREVIEW: false },
+    location: { hostname: 'www.omniexchange.org' },
+    fetch() {
+      return Promise.resolve({
+        status: 404,
+        json: () => Promise.resolve({ detail: 'Not Found' }),
+      });
+    },
+  });
+  assert.equal(missing, false);
+  const on = await preview.whenReady({
+    forceProbe: true,
+    window: { OMNI_MEMBERSHIP_PREVIEW: false },
+    location: { hostname: 'omniexchange.org' },
+    fetch(url) {
+      assert.equal(url, preview.LIVE_API + '/api/membership-preview/status');
+      return Promise.resolve({
+        status: 200,
+        json: () => Promise.resolve({ ok: true, preview: true, sample: true, flag: 'OMNI_MEMBERSHIP_PREVIEW' }),
+      });
+    },
+  });
+  assert.equal(on, true);
 });
 
 test('hub usage URL follows the profile hash convention', () => {
@@ -225,16 +281,73 @@ test('steward session in sessionStorage is ledger proof until it expires', () =>
   );
 });
 
+test('member preview session can read usage and cannot open the ledger', () => {
+  const sessionStorage = {
+    data: {
+      omni_member_preview_session: JSON.stringify({
+        session_token: 'member-session-example',
+        role: 'member',
+        token_type: 'preview_member',
+        expires_at: 0,
+      }),
+    },
+    getItem(k) {
+      return Object.prototype.hasOwnProperty.call(this.data, k) ? this.data[k] : null;
+    },
+    removeItem(k) {
+      delete this.data[k];
+    },
+  };
+  const env = {
+    localStorage: { getItem() { return null; } },
+    sessionStorage,
+  };
+  assert.equal(preview.usageCredentials(env).present, true);
+  assert.equal(preview.usageCredentials(env).memberSession, 'member-session-example');
+  assert.equal(preview.stewardCredentials(env).present, false);
+  assert.equal(preview.memberSessionCannotOpenLedger(env), true);
+  assert.equal(preview.displaySessionCannotOpenLedger(env), true);
+});
+
+test('usage cards show actual plan, prepaid balance, and plain status words', () => {
+  const card = preview.usageCard({
+    plan: 'mem_basic_monthly',
+    plan_status: 'past_due',
+    prepaid_credits: 42,
+    member: {
+      plan: 'existing',
+      plan_status: 'existing',
+      prepaid_credits: 0,
+      prepaid_balance_usd: '0.00',
+      existing_membership: { plan_tier: 'mem_basic', payg_credits: 42 },
+    },
+  });
+  assert.equal(card.plan, 'Basic monthly');
+  assert.equal(card.status, 'Past due');
+  assert.equal(card.prepaid_credits, 42);
+  assert.equal(card.prepaid_label, '$4.20 / 42 credits');
+  assert.equal(preview.plainPlan('payg'), 'Pay as you go');
+  assert.equal(preview.plainStatus('free_ended'), 'Free period ended');
+  assert.equal(preview.plainStatus('canceled'), 'Canceled');
+});
+
 test('ledger page source fails closed without steward credentials', () => {
   const js = fs.readFileSync(path.join(ROOT, 'js/membership-preview.js'), 'utf8');
+  const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
   assert.match(js, /\/api\/membership-preview\/admin\/ledger/);
   assert.match(js, /Display-only sessions and ordinary members cannot open the ledger/);
   assert.match(js, /X-OMNI-Google-ID-Token/);
   assert.match(js, /Authorization = 'Bearer '/);
   assert.match(js, /omni_steward_session/);
+  assert.match(js, /omni_member_preview_session/);
+  assert.match(js, /existing verification flow/);
+  assert.equal(js.includes('returns only a display name'), false);
+  assert.equal(readme.includes('returns only a display name'), false);
   assert.equal(js.includes('if (!readSession())'), false);
   const authJs = fs.readFileSync(path.join(ROOT, 'js/omni-kingdom-auth.js'), 'utf8');
   assert.match(authJs, /\/api\/kingdom\/handoff\/steward-session/);
+  assert.match(authJs, /\/api\/kingdom\/handoff\/member-session/);
   assert.match(authJs, /sessionStorage/);
   assert.equal(authJs.includes('localStorage.setItem(STEWARD_SESSION_KEY'), false);
+  assert.equal(authJs.includes('localStorage.setItem(MEMBER_SESSION_KEY'), false);
 });

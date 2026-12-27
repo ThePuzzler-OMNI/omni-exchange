@@ -29,8 +29,13 @@
     'https://onemissionnetworkandinstitute.org/login.html?admin=1&redirect=' +
     encodeURIComponent('/MasterPuzzlerCmdCntr.html');
   var PREVIEW_SESSION_KEY = 'omni_steward_session';
+  var MEMBER_PREVIEW_SESSION_KEY = 'omni_member_preview_session';
+  var MEMBER_UNLINKED_KEY = 'omni_member_preview_unlinked';
   var LIVE_API = 'https://onemission-omni-chat.azurewebsites.net';
+  var STATUS_URL = LIVE_API + '/api/membership-preview/status';
   var MEMBER_SESSION_KEY = 'omni_member_session_v1';
+  var previewReadyState = null;
+  var previewReadyWaiters = [];
   var GOOGLE_SESSION_KEY = 'omni_google_session_v1';
   var LOCAL_REVIEW_KEY = 'omni_local_sample_review';
   var SAMPLE_MEMBER_KEY = 'omni_preview_sample_member';
@@ -48,7 +53,16 @@
     return h === 'localhost' || h === '127.0.0.1';
   }
 
-  function flagEnabled(env) {
+  function isExchangeHost(hostname) {
+    var h = String(hostname || '').toLowerCase();
+    return h === 'omniexchange.org' || h === 'www.omniexchange.org';
+  }
+
+  function previewHostAllowed(hostname) {
+    return isLocalHost(hostname) || isExchangeHost(hostname);
+  }
+
+  function localFlagOn(env) {
     env = env || {};
     var win = env.window || (typeof window !== 'undefined' ? window : null);
     var loc = env.location || (win && win.location) || {};
@@ -57,6 +71,53 @@
       return truthy(win.OMNI_MEMBERSHIP_PREVIEW);
     }
     return false;
+  }
+
+  function statusAllowsPreview(status, data) {
+    return status === 200 && data && data.ok === true && data.preview === true;
+  }
+
+  function flagEnabled(env) {
+    env = env || {};
+    var win = env.window || (typeof window !== 'undefined' ? window : null);
+    var loc = env.location || (win && win.location) || {};
+    if (!previewHostAllowed(loc.hostname)) return false;
+    if (Object.prototype.hasOwnProperty.call(env, 'statusEnabled')) return env.statusEnabled === true;
+    if (localFlagOn(env)) return true;
+    if (win && win.__omniPreviewStatusOn === true) return true;
+    return false;
+  }
+
+  function settlePreviewReady(on) {
+    previewReadyState = on === true;
+    if (typeof window !== 'undefined') window.__omniPreviewStatusOn = previewReadyState;
+    var waiters = previewReadyWaiters.slice();
+    previewReadyWaiters = [];
+    for (var i = 0; i < waiters.length; i++) waiters[i](previewReadyState);
+    return previewReadyState;
+  }
+
+  function whenReady(env) {
+    env = env || {};
+    if (previewReadyState !== null && !env.forceProbe) return Promise.resolve(previewReadyState);
+    var win = env.window || (typeof window !== 'undefined' ? window : null);
+    var loc = env.location || (win && win.location) || {};
+    if (!previewHostAllowed(loc.hostname)) return Promise.resolve(settlePreviewReady(false));
+    if (localFlagOn({ window: win, location: loc })) return Promise.resolve(settlePreviewReady(true));
+    var fetchFn = env.fetch || (typeof fetch === 'function' ? fetch : null);
+    if (!fetchFn) return Promise.resolve(settlePreviewReady(false));
+    var statusUrl = isLocalHost(loc.hostname) ? '/api/membership-preview/status' : STATUS_URL;
+    return fetchFn(statusUrl, { credentials: 'omit', cache: 'no-store', headers: { Accept: 'application/json' } })
+      .then(function (res) {
+        return res.json().catch(function () {
+          return {};
+        }).then(function (data) {
+          return settlePreviewReady(statusAllowsPreview(res.status, data));
+        });
+      })
+      .catch(function () {
+        return settlePreviewReady(false);
+      });
   }
 
   function safeStorage(kind) {
@@ -159,6 +220,42 @@
     }
   }
 
+  function readMemberPreviewSession(env) {
+    env = env || {};
+    var store = env.sessionStorage || safeStorage('session');
+    if (!store) return '';
+    if (typeof window !== 'undefined' && window.OmniKingdomAuth && window.OmniKingdomAuth.readMemberPreviewSession) {
+      var live = window.OmniKingdomAuth.readMemberPreviewSession(store);
+      return live && live.session_token ? live.session_token : '';
+    }
+    try {
+      var raw = store.getItem(MEMBER_PREVIEW_SESSION_KEY);
+      if (!raw) return '';
+      var data = JSON.parse(raw);
+      var token = data && typeof data.session_token === 'string' ? data.session_token.trim() : '';
+      var exp = Number(data && data.expires_at);
+      if (!token || (isFinite(exp) && exp > 0 && exp <= Date.now())) {
+        store.removeItem(MEMBER_PREVIEW_SESSION_KEY);
+        return '';
+      }
+      if (data.role && data.role !== 'member') return '';
+      return token;
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function memberPreviewUnlinked(env) {
+    env = env || {};
+    var store = env.sessionStorage || safeStorage('session');
+    if (!store) return false;
+    try {
+      return store.getItem(MEMBER_UNLINKED_KEY) === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
   function stewardCredentials(env) {
     var member = readMemberSession(env);
     var google = readGoogleIdToken(env);
@@ -170,6 +267,17 @@
     };
   }
 
+  function usageCredentials(env) {
+    var previewMember = readMemberPreviewSession(env);
+    var member = readMemberSession(env);
+    var google = readGoogleIdToken(env);
+    return {
+      memberSession: previewMember || member,
+      googleIdToken: google,
+      present: !!(previewMember || member || google),
+    };
+  }
+
   function ledgerReturnUrl(loc) {
     loc = loc || (typeof window !== 'undefined' ? window.location : null);
     if (!loc) return 'https://omniexchange.org/ledger.html';
@@ -178,7 +286,8 @@
 
   function stewardHandoffHref(loc) {
     var ret = ledgerReturnUrl(loc);
-    if (!/^https:\/\//i.test(ret)) return HUB_STEWARD_LOGIN;
+    var localReturn = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(ret);
+    if (!/^https:\/\//i.test(ret) && !localReturn) return HUB_STEWARD_LOGIN;
     return (
       'https://onemissionnetworkandinstitute.org/api/kingdom/handoff/start?return=' +
       encodeURIComponent(ret)
@@ -188,6 +297,12 @@
   function displaySessionCannotOpenLedger(env) {
     var creds = stewardCredentials(env);
     return !creds.present;
+  }
+
+  function memberSessionCannotOpenLedger(env) {
+    var usage = usageCredentials(env);
+    var steward = stewardCredentials(env);
+    return usage.present && !steward.present;
   }
 
   function apiBase(env) {
@@ -266,6 +381,74 @@
   function shortWhen(value) {
     var s = String(value || '');
     return s.replace('T', ' ').replace('Z', ' UTC');
+  }
+
+  function plainPlan(code) {
+    var key = String(code || '').trim().toLowerCase();
+    var labels = {
+      mem_basic_monthly: 'Basic monthly',
+      mem_basic_annual: 'Basic annual',
+      mem_basic: 'Basic',
+      basic: 'Basic',
+      payg: 'Pay as you go',
+      free_temp: 'Temporary free level',
+      free: 'Free',
+      none: 'No plan',
+      existing: 'Existing membership',
+    };
+    if (labels[key]) return labels[key];
+    if (!key) return '—';
+    return String(code).replace(/_/g, ' ');
+  }
+
+  function plainStatus(code) {
+    var key = String(code || '').trim().toLowerCase();
+    var labels = {
+      active: 'Active',
+      past_due: 'Past due',
+      canceled: 'Canceled',
+      cancelled: 'Canceled',
+      refunded: 'Refunded',
+      free_active: 'Free period active',
+      free_ended: 'Free period ended',
+      joined: 'Joined',
+      none: 'No plan yet',
+      existing: 'Existing membership',
+      trialing: 'Trial',
+      unpaid: 'Unpaid',
+      incomplete: 'Incomplete',
+    };
+    if (labels[key]) return labels[key];
+    if (!key) return '—';
+    return String(code).replace(/_/g, ' ');
+  }
+
+  function usageCard(payload) {
+    payload = payload || {};
+    var member = payload.member || {};
+    var existing = member.existing_membership || payload.existing_membership || {};
+    var plan = payload.plan || member.plan || existing.plan_tier || '';
+    if (!plan || plan === 'existing') plan = existing.plan_tier || member.plan || payload.plan || '';
+    var status = payload.plan_status || member.plan_status || existing.stripe_subscription_status || '';
+    if (!status || status === 'existing') {
+      status = existing.stripe_subscription_status || member.plan_status || payload.plan_status || '';
+    }
+    var credits = payload.prepaid_credits;
+    if (credits == null) credits = member.prepaid_credits;
+    if (credits == null && existing.payg_credits != null) credits = existing.payg_credits;
+    credits = Number(credits || 0);
+    var usd = member.prepaid_balance_usd || payload.prepaid_balance_usd;
+    if (!usd || (Number(credits) > 0 && usd === '0.00')) {
+      usd = (Math.round(credits * 10) / 100).toFixed(2);
+    }
+    return {
+      plan: plainPlan(plan),
+      status: plainStatus(status),
+      prepaid_credits: credits,
+      prepaid_usd: usd,
+      prepaid_label: '$' + usd + ' / ' + credits + ' credits',
+      live_overlay: !!(member.live_overlay || payload.live_overlay),
+    };
   }
 
   function ensurePreviewCss(doc) {
@@ -395,12 +578,12 @@
     var title = kind === 'ledger' ? 'Steward ledger' : 'My usage';
     var extra =
       kind === 'ledger'
-        ? '<p class="mt-4 text-sm text-mist/80">The steward ledger stays behind the existing steward sign-in. A display-only Exchange session cannot open it. Ordinary members cannot open it.</p>' +
+        ?           '<p class="mt-4 text-sm text-mist/80">The steward ledger stays behind a verified Google steward sign-in or an existing verified OMNI member session. Microsoft and X sign-in cannot open it. A display-only Exchange session cannot open it. Ordinary members cannot open it.</p>' +
           '<p class="mt-4"><a class="gloss" href="' +
           esc(stewardHandoffHref()) +
           '">Open existing steward sign-in and return to this ledger</a></p>' +
-          '<p class="mt-2 text-sm omp-muted">Return uses the existing kingdom handoff. No token is placed in the ledger URL. The current handoff still returns only a display name, so the ledger stays closed until the hub can return a steward credential in the verify response body.</p>'
-        : '<p class="mt-4 text-sm text-mist/80">Members see only their own shared membership and usage view on the hub Profile.</p>';
+          '<p class="mt-2 text-sm omp-muted">Return uses the existing kingdom handoff. No token is placed in the ledger URL. The hub verify response is still display-only and is not ledger proof. When the preview is on, Exchange asks the hub for a short-lived steward session in the response body.</p>'
+        : '<p class="mt-4 text-sm text-mist/80">Members see only their own usage. Microsoft and X members can open their own usage after the hub links the sign-in to an existing account.</p>';
     var local =
       kind === 'ledger' && isLocalHost(window.location.hostname)
         ? '<p class="mt-5"><button type="button" class="gloss" data-omni-local-sample-review style="background:none;border:0;padding:0;cursor:pointer;font:inherit;">Open labeled local sample-data review</button></p>' +
@@ -412,7 +595,11 @@
       '<h2 class="font-display text-2xl text-parchment font-semibold">' +
       esc(title) +
       '</h2>' +
-      '<p class="mt-3 text-mist leading-relaxed">Sign in with the existing One Mission steward sign-in to continue. Signed-out visitors and ordinary members cannot read this ledger.</p>' +
+      '<p class="mt-3 text-mist leading-relaxed">' +
+      (kind === 'ledger'
+        ? 'Sign in with a verified Google steward identity to continue. Signed-out visitors, Microsoft or X sign-in, and ordinary members cannot read this ledger.'
+        : 'Sign in to see your own usage. A display-only Exchange session is not proof.') +
+      '</p>' +
       extra +
       '<p class="mt-5"><a class="gloss" data-omni-preview-signin href="' +
       esc(signInHref()) +
@@ -425,7 +612,7 @@
   function authHeaders(opts) {
     opts = opts || {};
     var headers = { Accept: 'application/json' };
-    var creds = stewardCredentials();
+    var creds = opts.usage ? usageCredentials() : stewardCredentials();
     if (creds.memberSession) {
       headers.Authorization = 'Bearer ' + creds.memberSession;
       headers['X-OMNI-Member-Session'] = creds.memberSession;
@@ -612,8 +799,8 @@
                 '<article class="omp-card">' +
                 fieldList([
                   ['Member', m.display_name || m.member_id],
-                  ['Plan', m.plan || '—'],
-                  ['Status', m.plan_status || '—'],
+                  ['Plan', plainPlan(m.plan)],
+                  ['Status', plainStatus(m.plan_status)],
                   ['Free ends', m.free_ends_at || '—'],
                   ['Allowance left', money(m.free_allowance_remaining_cents)],
                   ['Metered', m.metered_usage_allowed ? 'allowed' : 'restricted'],
@@ -630,9 +817,9 @@
                 '<tr><td>' +
                 esc(m.display_name || m.member_id) +
                 '</td><td>' +
-                esc(m.plan) +
+                esc(plainPlan(m.plan)) +
                 '</td><td>' +
-                esc(m.plan_status) +
+                esc(plainStatus(m.plan_status)) +
                 '</td><td>' +
                 esc(m.free_ends_at || '—') +
                 '</td><td>' +
@@ -793,10 +980,13 @@
     });
   }
 
-  function renderUsage(host, payload, members) {
+  function renderUsage(host, payload, members, opts) {
+    opts = opts || {};
     var memberId = payload.member && payload.member.member_id;
     var period = payload.this_period || {};
     var member = payload.member || {};
+    var card = usageCard(payload);
+    var sampleReview = opts.sampleReview === true;
     var options = (members || [])
       .map(function (m) {
         return (
@@ -810,17 +1000,25 @@
         );
       })
       .join('');
+    var banner = sampleReview
+      ? '<div class="omp-banner"><strong>FICTIONAL SAMPLE DATA</strong> — local member review only. A member sees only their own usage. Shared live view: <a class="gloss" href="' +
+        esc(HUB_USAGE_URL) +
+        '">hub Profile · My usage</a>.</div>'
+      : '<div class="omp-banner">Private membership preview. You see only your own usage. Shared hub view: <a class="gloss" href="' +
+        esc(HUB_USAGE_URL) +
+        '">hub Profile · My usage</a>.</div>';
+    var picker = sampleReview
+      ? '<div class="panel rounded-2xl p-6 mb-5">' +
+        '<label class="omp-muted" for="omp-sample-member">Local sample member</label>' +
+        '<select id="omp-sample-member" class="mt-2" style="display:block;width:100%;max-width:24rem;min-height:44px;background:#0a0f14;color:#e8e4d9;border:1px solid rgba(196,163,90,.3);border-radius:.6rem;padding:.4rem .6rem;">' +
+        options +
+        '</select>' +
+        '<p class="mt-3 text-sm omp-muted">Sample picker is local review only. It is not a live member switcher and does not use session tokens.</p>' +
+        '</div>'
+      : '';
     host.innerHTML =
-      '<div class="omp-banner"><strong>FICTIONAL SAMPLE DATA</strong> — local member review only. A member sees only their own usage. Shared live view: <a class="gloss" href="' +
-      esc(HUB_USAGE_URL) +
-      '">hub Profile · My usage</a>.</div>' +
-      '<div class="panel rounded-2xl p-6 mb-5">' +
-      '<label class="omp-muted" for="omp-sample-member">Local sample member</label>' +
-      '<select id="omp-sample-member" class="mt-2" style="display:block;width:100%;max-width:24rem;min-height:44px;background:#0a0f14;color:#e8e4d9;border:1px solid rgba(196,163,90,.3);border-radius:.6rem;padding:.4rem .6rem;">' +
-      options +
-      '</select>' +
-      '<p class="mt-3 text-sm omp-muted">Sample picker is local review only. It is not a live member switcher and does not use session tokens.</p>' +
-      '</div>' +
+      banner +
+      picker +
       '<div class="omp-grid cols-2">' +
       '<div class="omp-stat"><div class="omp-muted">This period · AI usage</div><div class="n">' +
       esc(period.ai_usage_count) +
@@ -845,16 +1043,16 @@
       '</div>' +
       '<div class="panel rounded-2xl p-6 mt-5">' +
       '<p>Plan: <strong>' +
-      esc(member.plan || payload.plan || '—') +
+      esc(card.plan) +
       '</strong> · ' +
-      esc(member.plan_status || payload.plan_status || '—') +
+      esc(card.status) +
       '</p>' +
       '<p class="mt-2">Allowance left: ' +
       esc(member.allowance_left_usd ? '$' + member.allowance_left_usd : money(payload.allowance_left_cents)) +
       '</p>' +
       '<p class="mt-2">Prepaid balance: ' +
-      esc(member.prepaid_credits != null ? member.prepaid_credits : payload.prepaid_credits) +
-      ' credits</p>' +
+      esc(card.prepaid_label) +
+      '</p>' +
       '<p class="mt-2">Renewal date: ' +
       esc(member.renewal_at || payload.renewal_at || '—') +
       '</p>' +
@@ -909,7 +1107,7 @@
     var url =
       apiBase({ localSampleReview: localReview && !creds.present }) +
       '/api/membership-preview/admin/ledger';
-    fetchJson(url, { localSampleReview: localReview && !creds.present })
+    fetchJson(url, { localSampleReview: localReview && !creds.present, usage: false })
       .then(function (res) {
         if (res.status === 401 || res.status === 403) {
           setLocalSampleReview(false);
@@ -948,7 +1146,7 @@
       showNotFound(host);
       return;
     }
-    var creds = stewardCredentials();
+    var creds = usageCredentials();
     var localReview = isLocalHost(window.location.hostname) && localSampleReviewOn();
     if (!creds.present && !readDisplaySession() && !localReview) {
       host.innerHTML =
@@ -960,10 +1158,10 @@
     }
     if (creds.present) {
       host.innerHTML = '<p class="omp-muted">Loading your usage…</p>';
-      fetchJson(LIVE_API + '/api/membership-preview/me/usage')
+      fetchJson(LIVE_API + '/api/membership-preview/me/usage', { usage: true })
         .then(function (res) {
           if (!res.ok) throw new Error(String(res.status));
-          renderUsage(host, res.data || {}, []);
+          renderUsage(host, res.data || {}, [], { sampleReview: false });
         })
         .catch(function () {
           host.innerHTML =
@@ -974,10 +1172,15 @@
       return;
     }
     if (!localReview) {
+      var unlinked = memberPreviewUnlinked();
       host.innerHTML =
         '<div class="panel rounded-2xl p-7">' +
         '<p class="omp-kicker mb-3">Member usage</p>' +
-        '<p class="text-mist leading-relaxed">A display-only Exchange session cannot prove identity to the preview API. Open the shared hub view after signing in there.</p>' +
+        '<p class="text-mist leading-relaxed">' +
+        (unlinked
+          ? 'This sign-in is not linked to an existing OMNI account. Complete the existing verification flow, then return to My usage.'
+          : 'A display-only Exchange session cannot prove identity to the preview API. Sign in again so Exchange can request your own usage session, or open the shared hub view.') +
+        '</p>' +
         '<p class="mt-4"><a class="gloss" href="' +
         esc(HUB_USAGE_URL) +
         '">Open hub Profile · My usage</a></p>' +
@@ -1006,7 +1209,7 @@
         var id = selectedSampleMember();
         var payload = usage[id] || usage.prev_ben;
         if (!payload) throw new Error('missing sample');
-        renderUsage(host, payload, members);
+        renderUsage(host, payload, members, { sampleReview: true });
       })
       .catch(function () {
         host.innerHTML =
@@ -1023,18 +1226,7 @@
     if (usage) mountUsage(usage);
   }
 
-  function boot() {
-    if (boot.started) {
-      if (flagEnabled()) injectNav(document);
-      return;
-    }
-    boot.started = true;
-    if (!flagEnabled()) {
-      if (document.getElementById('membership-ledger') || document.getElementById('membership-usage')) {
-        showNotFoundPage();
-      }
-      return;
-    }
+  function bootEnabled() {
     ensurePreviewCss(document);
     showPreviewChrome(document);
     injectNav(document);
@@ -1049,6 +1241,23 @@
     }, 400);
   }
 
+  function boot() {
+    if (boot.started) {
+      if (flagEnabled()) injectNav(document);
+      return;
+    }
+    boot.started = true;
+    whenReady().then(function (on) {
+      if (!on) {
+        if (document.getElementById('membership-ledger') || document.getElementById('membership-usage')) {
+          showNotFoundPage();
+        }
+        return;
+      }
+      bootEnabled();
+    });
+  }
+
   return {
     FLAG_NAME: FLAG_NAME,
     HUB_USAGE_URL: HUB_USAGE_URL,
@@ -1058,9 +1267,16 @@
     financialTrialTotals: financialTrialTotals,
     stewardHandoffHref: stewardHandoffHref,
     flagEnabled: flagEnabled,
+    whenReady: whenReady,
+    statusAllowsPreview: statusAllowsPreview,
     isLocalHost: isLocalHost,
     stewardCredentials: stewardCredentials,
+    usageCredentials: usageCredentials,
     displaySessionCannotOpenLedger: displaySessionCannotOpenLedger,
+    memberSessionCannotOpenLedger: memberSessionCannotOpenLedger,
+    plainPlan: plainPlan,
+    plainStatus: plainStatus,
+    usageCard: usageCard,
     injectNav: injectNav,
     mountLedger: mountLedger,
     mountUsage: mountUsage,

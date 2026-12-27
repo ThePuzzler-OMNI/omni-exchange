@@ -131,6 +131,9 @@ const server = http.createServer(function (req, res) {
       preview: true,
       sample: true,
       flag: 'OMNI_MEMBERSHIP_PREVIEW',
+      store: 'separate_preview_store',
+      live_member_store_writes: false,
+      stripe_calls: false,
       local_mock: true,
     });
     return;
