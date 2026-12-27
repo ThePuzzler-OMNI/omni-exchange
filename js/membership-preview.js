@@ -1231,6 +1231,9 @@
     showPreviewChrome(document);
     injectNav(document);
     bootPage();
+    if (window.OmniMembershipStatusBar && window.OmniMembershipStatusBar.boot) {
+      window.OmniMembershipStatusBar.boot();
+    }
     document.addEventListener('omni-chrome-ready', function () {
       injectNav(document);
       bootPage();

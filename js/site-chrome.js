@@ -13,11 +13,13 @@
     if (document.querySelector('script[src*="membership-preview.js"]')) return;
     var flagSrc = 'js/membership-preview-flag.js';
     var previewSrc = 'js/membership-preview.js';
+    var statusSrc = 'js/membership-status-bar.js';
     var cur = document.currentScript;
     var from = (cur && cur.src) || (cur && cur.getAttribute && cur.getAttribute('src')) || '';
     if (from && /site-chrome\.js($|\?)/.test(from)) {
       flagSrc = from.replace(/site-chrome\.js(?=$|\?)/, 'membership-preview-flag.js');
       previewSrc = from.replace(/site-chrome\.js(?=$|\?)/, 'membership-preview.js');
+      statusSrc = from.replace(/site-chrome\.js(?=$|\?)/, 'membership-status-bar.js');
     }
     function append(src, marker) {
       if (document.querySelector('script[src*="' + marker + '"]')) return;
@@ -29,6 +31,7 @@
     }
     append(flagSrc, 'membership-preview-flag.js');
     append(previewSrc, 'membership-preview.js');
+    append(statusSrc, 'membership-status-bar.js');
   })();
 
   (function loadKingdomAuth() {

@@ -152,6 +152,21 @@ const server = http.createServer(function (req, res) {
     return;
   }
 
+  if (pathname === '/api/membership-preview/me') {
+    if (!ENABLE) {
+      sendJson(res, 404, { detail: 'Not Found' });
+      return;
+    }
+    if (!localSampleReview(req) && !memberSession(req) && !googleToken(req)) {
+      sendJson(res, 401, { detail: 'Sign-in required' });
+      return;
+    }
+    const usage = readFixture('usage.json');
+    const sample = usage.prev_ada || usage.prev_ben;
+    sendJson(res, 200, { ok: true, sample: true, member: sample.member });
+    return;
+  }
+
   if (pathname === '/api/membership-preview/me/usage') {
     if (!ENABLE) {
       sendJson(res, 404, { detail: 'Not Found' });

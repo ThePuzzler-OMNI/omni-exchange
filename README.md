@@ -51,7 +51,7 @@ Local review for Tim, with clearly labeled fictional sample data:
 node scripts/local-preview.js --enable-preview
 ```
 
-Then open http://127.0.0.1:5500. Steward ledger: `/ledger.html`. Member usage door: `/my-usage.html`, which also links to https://onemissionnetworkandinstitute.org/profile.html#my-usage.
+Then open http://127.0.0.1:5500. Steward ledger: `/ledger.html`. Member usage door: `/my-usage.html`, which also links to https://onemissionnetworkandinstitute.org/profile.html#my-usage. After the labeled local sample review is opened, the membership status bar appears on the main pages with fictional sample numbers. The ledger icon appears only for a verified steward.
 
 The ledger calls `GET /api/membership-preview/admin/ledger` with a short-lived steward session from `POST /api/kingdom/handoff/steward-session`, or with an existing verified OMNI member session or verified Google identity. Steward access requires verified Google identity or that existing verified member session. Microsoft and X email cannot grant it. The kingdom handoff verify response is still display-only (`{ ok, name, prov, exp }`) and is not ledger proof. Steward sign-in returns to `/ledger.html` through the existing kingdom handoff, with no token in the ledger URL. When the preview is on, Exchange sends the handoff token to the hub and stores the returned steward session only in `sessionStorage`.
 
