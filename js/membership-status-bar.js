@@ -257,6 +257,66 @@
     return false;
   }
 
+  function stewardAccessFromStatus(status) {
+    if (status === 200) return { show: true, clear: false };
+    if (status === 401 || status === 403) return { show: false, clear: true };
+    return { show: false, clear: false };
+  }
+
+  function clearStaleStewardSession() {
+    try {
+      if (window.OmniKingdomAuth && window.OmniKingdomAuth.clearStewardSession) {
+        window.OmniKingdomAuth.clearStewardSession(window.sessionStorage);
+        return;
+      }
+    } catch (e) {}
+    try {
+      window.sessionStorage.removeItem('omni_steward_session');
+    } catch (e2) {}
+  }
+
+  function stewardAuthHeaders() {
+    var headers = { Accept: 'application/json' };
+    var api = previewApi();
+    var creds = api && api.stewardCredentials ? api.stewardCredentials() : { present: false };
+    if (creds.memberSession) {
+      headers.Authorization = 'Bearer ' + creds.memberSession;
+      headers['X-OMNI-Member-Session'] = creds.memberSession;
+    }
+    if (creds.googleIdToken) headers['X-OMNI-Google-ID-Token'] = creds.googleIdToken;
+    return headers;
+  }
+
+  function confirmSteward(sample) {
+    if (!stewardPresent()) return Promise.resolve(false);
+    if (sample) return Promise.resolve(true);
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (ctrl) {
+        try {
+          ctrl.abort();
+        } catch (e) {}
+      }
+    }, 4000);
+    return fetch(LIVE_API + '/api/membership-preview/admin/ledger', {
+      credentials: 'omit',
+      cache: 'no-store',
+      headers: stewardAuthHeaders(),
+      signal: ctrl ? ctrl.signal : undefined,
+    }).then(
+      function (res) {
+        clearTimeout(timer);
+        var decision = stewardAccessFromStatus(res.status);
+        if (decision.clear) clearStaleStewardSession();
+        return decision.show;
+      },
+      function () {
+        clearTimeout(timer);
+        return false;
+      }
+    );
+  }
+
   function authHeaders(sample) {
     var headers = { Accept: 'application/json' };
     if (sample) {
@@ -623,7 +683,7 @@
       ? '/local-preview/usage.json'
       : LIVE_API + '/api/membership-preview/me/usage';
     var meUrl = sample ? '/api/membership-preview/me' : LIVE_API + '/api/membership-preview/me';
-    Promise.all([fetchJson(usageUrl, sample), fetchJson(meUrl, sample)])
+    Promise.all([fetchJson(usageUrl, sample), fetchJson(meUrl, sample), confirmSteward(sample)])
       .then(function (pair) {
         if (!pair[0].ok) {
           if (pair[0].status === 401) {
@@ -649,7 +709,7 @@
           (me.member && me.member.live_overlay) ||
           me.live_overlay
         );
-        renderBar(statusBarModel(usage, me, { sample: sample && !live }), stewardPresent());
+        renderBar(statusBarModel(usage, me, { sample: sample && !live }), pair[2] === true);
       })
       .catch(function () {
         renderRefresh('Membership numbers are unavailable right now.');
@@ -692,6 +752,7 @@
     statusBarModel: statusBarModel,
     formatWhen: formatWhen,
     daysLeft: daysLeft,
+    stewardAccessFromStatus: stewardAccessFromStatus,
     boot: boot,
     clearBar: clearBar,
   };

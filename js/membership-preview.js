@@ -1191,6 +1191,13 @@
       .then(function (res) {
         if (res.status === 401 || res.status === 403) {
           setLocalSampleReview(false);
+          try {
+            if (window.OmniKingdomAuth && window.OmniKingdomAuth.clearStewardSession) {
+              window.OmniKingdomAuth.clearStewardSession(window.sessionStorage);
+            } else {
+              sessionStorage.removeItem(PREVIEW_SESSION_KEY);
+            }
+          } catch (e) {}
           showLedgerGate(host, 'Steward authorization required. Display-only sessions and ordinary members cannot open the ledger.');
           return;
         }

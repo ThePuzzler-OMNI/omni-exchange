@@ -108,6 +108,21 @@ test('missing values stay unavailable and are not shown as zero', () => {
   assert.equal(model.usage.value, 'Unavailable');
 });
 
+test('a server-rejected steward session hides the ledger icon without clearing the member session', () => {
+  assert.deepEqual(bar.stewardAccessFromStatus(200), { show: true, clear: false });
+  assert.deepEqual(bar.stewardAccessFromStatus(401), { show: false, clear: true });
+  assert.deepEqual(bar.stewardAccessFromStatus(403), { show: false, clear: true });
+  assert.deepEqual(bar.stewardAccessFromStatus(0), { show: false, clear: false });
+  const js = fs.readFileSync(path.join(ROOT, 'js/membership-status-bar.js'), 'utf8');
+  assert.match(js, /\/api\/membership-preview\/admin\/ledger/);
+  assert.match(js, /clearStaleStewardSession/);
+  assert.match(js, /clearStewardSession/);
+  assert.match(js, /if \(decision\.clear\) clearStaleStewardSession\(\)/);
+  assert.equal(js.includes('clearStaleStewardSession();\n        clearMemberPreviewSession'), false);
+  const ledger = fs.readFileSync(path.join(ROOT, 'js/membership-preview.js'), 'utf8');
+  assert.match(ledger, /clearStewardSession\(window\.sessionStorage\)/);
+});
+
 test('status bar stays behind the preview flag and does not trust display-only sessions', () => {
   const js = fs.readFileSync(path.join(ROOT, 'js/membership-status-bar.js'), 'utf8');
   const chrome = fs.readFileSync(path.join(ROOT, 'js/site-chrome.js'), 'utf8');
