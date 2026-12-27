@@ -152,6 +152,24 @@ test('display-only kingdom sessions cannot prove steward access', () => {
   );
 });
 
+test('subscription amounts exclude OMNI memo lines', () => {
+  const ledger = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/fixtures/ledger.json'), 'utf8'));
+  const monthly = ledger.subscription_inflows.find((e) => e.entry_id === 'je_000014');
+  const annual = ledger.journal.find((e) => e.memo && /annual/i.test(e.memo) && e.kind === 'subscription_inflow')
+    || ledger.journal.find((e) => (e.lines || []).some((l) => l.account === '2310' && l.credit_cents === 2200));
+  assert.ok(monthly, 'monthly sample entry');
+  assert.equal(monthly.debit_cents, 400);
+  assert.equal(preview.financialLineTotals(monthly).debit_cents, 200);
+  assert.equal(preview.financialLineTotals(monthly).credit_cents, 200);
+  assert.equal(preview.money(preview.financialLineTotals(monthly).debit_cents), '$2.00');
+  assert.ok(annual, 'annual sample entry');
+  assert.equal(preview.financialLineTotals(annual).debit_cents, 2200);
+  assert.equal(preview.money(preview.financialLineTotals(annual).debit_cents), '$22.00');
+  const financial = preview.financialTrialTotals(ledger.trial_balance);
+  assert.equal(financial.balanced, true);
+  assert.ok(financial.debit_cents < ledger.trial_balance.total_debit_cents);
+});
+
 test('ledger page source fails closed without steward credentials', () => {
   const js = fs.readFileSync(path.join(ROOT, 'js/membership-preview.js'), 'utf8');
   assert.match(js, /\/api\/membership-preview\/admin\/ledger/);

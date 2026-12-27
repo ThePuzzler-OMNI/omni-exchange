@@ -28,6 +28,7 @@
   var HUB_STEWARD_LOGIN =
     'https://onemissionnetworkandinstitute.org/login.html?admin=1&redirect=' +
     encodeURIComponent('/MasterPuzzlerCmdCntr.html');
+  var PREVIEW_SESSION_KEY = 'omni_preview_steward_session';
   var LIVE_API = 'https://onemission-omni-chat.azurewebsites.net';
   var MEMBER_SESSION_KEY = 'omni_member_session_v1';
   var GOOGLE_SESSION_KEY = 'omni_google_session_v1';
@@ -134,14 +135,43 @@
     return '';
   }
 
+  function readPreviewSession(env) {
+    env = env || {};
+    var stores = [env.sessionStorage || safeStorage('session'), env.localStorage || safeStorage()];
+    for (var i = 0; i < stores.length; i++) {
+      if (!stores[i]) continue;
+      try {
+        var t = String(stores[i].getItem(PREVIEW_SESSION_KEY) || '').trim();
+        if (t) return t;
+      } catch (e) {}
+    }
+    return '';
+  }
+
   function stewardCredentials(env) {
     var member = readMemberSession(env);
     var google = readGoogleIdToken(env);
+    var preview = readPreviewSession(env);
     return {
-      memberSession: member,
+      memberSession: member || preview,
       googleIdToken: google,
-      present: !!(member || google),
+      present: !!(member || google || preview),
     };
+  }
+
+  function ledgerReturnUrl(loc) {
+    loc = loc || (typeof window !== 'undefined' ? window.location : null);
+    if (!loc) return 'https://omniexchange.org/ledger.html';
+    return String(loc.origin || '') + '/ledger.html';
+  }
+
+  function stewardHandoffHref(loc) {
+    var ret = ledgerReturnUrl(loc);
+    if (!/^https:\/\//i.test(ret)) return HUB_STEWARD_LOGIN;
+    return (
+      'https://onemissionnetworkandinstitute.org/api/kingdom/handoff/start?return=' +
+      encodeURIComponent(ret)
+    );
   }
 
   function displaySessionCannotOpenLedger(env) {
@@ -182,6 +212,51 @@
     return sign + '$' + (abs / 100).toFixed(2);
   }
 
+  function isMemoAccount(code) {
+    return String(code || '').charAt(0) === '9';
+  }
+
+  function financialLineTotals(entry) {
+    var debit = 0;
+    var credit = 0;
+    var lines = (entry && entry.lines) || [];
+    for (var i = 0; i < lines.length; i++) {
+      if (isMemoAccount(lines[i].account)) continue;
+      debit += Number(lines[i].debit_cents || 0);
+      credit += Number(lines[i].credit_cents || 0);
+    }
+    return { debit_cents: debit, credit_cents: credit };
+  }
+
+  function memoLineTotals(entry) {
+    var debit = 0;
+    var credit = 0;
+    var lines = (entry && entry.lines) || [];
+    for (var i = 0; i < lines.length; i++) {
+      if (!isMemoAccount(lines[i].account)) continue;
+      debit += Number(lines[i].debit_cents || 0);
+      credit += Number(lines[i].credit_cents || 0);
+    }
+    return { debit_cents: debit, credit_cents: credit };
+  }
+
+  function financialTrialTotals(trial) {
+    var debit = 0;
+    var credit = 0;
+    var accounts = (trial && trial.accounts) || [];
+    for (var i = 0; i < accounts.length; i++) {
+      if (isMemoAccount(accounts[i].account)) continue;
+      debit += Number(accounts[i].debit_cents || 0);
+      credit += Number(accounts[i].credit_cents || 0);
+    }
+    return { debit_cents: debit, credit_cents: credit, balanced: debit === credit };
+  }
+
+  function shortWhen(value) {
+    var s = String(value || '');
+    return s.replace('T', ' ').replace('Z', ' UTC');
+  }
+
   function ensurePreviewCss(doc) {
     if (!doc || doc.getElementById('omni-membership-preview-css')) return;
     var s = doc.createElement('style');
@@ -201,11 +276,13 @@
       '.omp-grid{display:grid;gap:.75rem;}' +
       '.omp-cards{display:grid;gap:.75rem;}' +
       '.omp-card{border:1px solid rgba(196,163,90,.16);border-radius:.9rem;padding:.85rem .95rem;background:rgba(10,15,20,.55);}' +
-      '.omp-card dl{display:grid;grid-template-columns:7.2rem 1fr;gap:.35rem .6rem;margin:0;}' +
-      '.omp-card dt{color:#c4a35a;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;}' +
-      '.omp-card dd{margin:0;color:#e8e4d9;overflow-wrap:anywhere;}' +
+      '.omp-card{width:100%;box-sizing:border-box;}' +
+      '.omp-card dl{display:block;margin:0;}' +
+      '.omp-card dt{color:#c4a35a;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;margin-top:.45rem;}' +
+      '.omp-card dd{margin:.1rem 0 .45rem;padding-bottom:.45rem;border-bottom:1px solid rgba(255,255,255,.08);color:#e8e4d9;overflow-wrap:anywhere;}' +
+      '.omp-card dd:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0;}' +
       '.omp-desktop-only{display:none;}' +
-      '@media (min-width:768px){' +
+      '@media (min-width:960px){' +
       '.omp-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr));}' +
       '.omp-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr));}' +
       '.omp-cards{display:none;}' +
@@ -216,12 +293,15 @@
       '.omp-hidden{display:none !important;}' +
       'a[data-omni-preview-link]{color:rgba(139,154,171,.85);text-decoration:none;}' +
       'a[data-omni-preview-link]:hover{color:#e8e4d9;}' +
-      '@media (max-width:767px){' +
-      'header[data-site-chrome] .net-bar{gap:.4rem;align-items:center;}' +
-      'header[data-site-chrome] .net-brand{flex:1 1 auto;min-width:0;max-width:calc(100% - 12.25rem);}' +
+      'header[data-site-chrome] .net-bar{flex-wrap:wrap;row-gap:.55rem;align-items:center;}' +
+      'header[data-site-chrome] .net-brand{flex:0 1 auto;min-width:11.5rem;max-width:100%;}' +
       'header[data-site-chrome] .net-title,header[data-site-chrome] .net-sub{max-width:100%;}' +
-      'header[data-site-chrome] .net-actions{flex:0 0 auto;gap:.35rem;}' +
-      'header[data-site-chrome] .net-nav-desktop{flex-wrap:nowrap;}' +
+      'header[data-site-chrome] .net-actions{flex:1 1 18rem;min-width:0;flex-shrink:1;justify-content:flex-end;flex-wrap:wrap;}' +
+      'header[data-site-chrome] .net-nav-desktop{flex-wrap:wrap;justify-content:flex-end;}' +
+      '@media (max-width:767px){' +
+      'header[data-site-chrome] .net-bar{flex-direction:column;align-items:stretch;}' +
+      'header[data-site-chrome] .net-brand{flex:1 1 auto;min-width:0;width:100%;max-width:100%;}' +
+      'header[data-site-chrome] .net-actions{width:100%;flex:1 1 auto;justify-content:flex-end;}' +
       'header[data-site-chrome] a[data-omni-preview-link]{display:none !important;}' +
       '}';
     doc.head.appendChild(s);
@@ -306,8 +386,9 @@
       kind === 'ledger'
         ? '<p class="mt-4 text-sm text-mist/80">The steward ledger stays behind the existing steward sign-in. A display-only Exchange session cannot open it. Ordinary members cannot open it.</p>' +
           '<p class="mt-4"><a class="gloss" href="' +
-          esc(HUB_STEWARD_LOGIN) +
-          '">Open existing steward sign-in</a></p>'
+          esc(stewardHandoffHref()) +
+          '">Open existing steward sign-in and return to this ledger</a></p>' +
+          '<p class="mt-2 text-sm omp-muted">Return uses the existing kingdom handoff. No token is placed in the ledger URL. The current handoff still returns only a display name, so the ledger stays closed until the hub can return a steward credential in the verify response body.</p>'
         : '<p class="mt-4 text-sm text-mist/80">Members see only their own shared membership and usage view on the hub Profile.</p>';
     var local =
       kind === 'ledger' && isLocalHost(window.location.hostname)
@@ -379,11 +460,12 @@
             '<article class="omp-card">' +
             fieldList([
               ['Entry', e.entry_id || '—'],
-              ['When', e.at || '—'],
+              ['When', shortWhen(e.at)],
               ['Member', e.member_id || '—'],
               ['Memo', e.memo || '—'],
-              ['Debit', money(e.debit_cents)],
-              ['Credit', money(e.credit_cents)],
+              ['Debit', money(financialLineTotals(e).debit_cents)],
+              ['Credit', money(financialLineTotals(e).credit_cents)],
+              ['OMNI tracking', money(memoLineTotals(e).debit_cents)],
             ]) +
             '</article>'
           );
@@ -396,22 +478,24 @@
   function entryTable(entries) {
     if (!entries || !entries.length) return '<p class="omp-muted">No sample rows in this view.</p>';
     return (
-      '<div class="omp-table-wrap omp-desktop-only"><table class="omp-table"><thead><tr><th>Entry</th><th>When</th><th>Member</th><th>Memo</th><th>Debit</th><th>Credit</th></tr></thead><tbody>' +
+      '<div class="omp-table-wrap omp-desktop-only"><table class="omp-table"><thead><tr><th>Entry</th><th>When</th><th>Member</th><th>Memo</th><th>Debit</th><th>Credit</th><th>OMNI tracking</th></tr></thead><tbody>' +
       entries
         .map(function (e) {
           return (
             '<tr><td>' +
             esc(e.entry_id) +
             '</td><td>' +
-            esc(e.at) +
+            esc(shortWhen(e.at)) +
             '</td><td>' +
             esc(e.member_id || '—') +
             '</td><td>' +
             esc(e.memo) +
             '</td><td>' +
-            esc(money(e.debit_cents)) +
+            esc(money(financialLineTotals(e).debit_cents)) +
             '</td><td>' +
-            esc(money(e.credit_cents)) +
+            esc(money(financialLineTotals(e).credit_cents)) +
+            '</td><td>' +
+            esc(money(memoLineTotals(e).debit_cents)) +
             '</td></tr>'
           );
         })
@@ -602,13 +686,14 @@
         id: 'trial',
         label: 'Trial balance',
         html:
-          '<p class="mb-4">Balanced: <strong>' +
-          esc(tb.balanced ? 'yes' : 'no') +
+          '<p class="mb-4">Financial books balanced: <strong>' +
+          esc(financialTrialTotals(tb).balanced ? 'yes' : 'no') +
           '</strong> · debit ' +
-          esc(money(tb.total_debit_cents)) +
+          esc(money(financialTrialTotals(tb).debit_cents)) +
           ' · credit ' +
-          esc(money(tb.total_credit_cents)) +
+          esc(money(financialTrialTotals(tb).credit_cents)) +
           '</p>' +
+          '<p class="mb-4 omp-muted">Memo and OMNI tracking accounts are listed separately and are not added into these dollar totals.</p>' +
           '<div class="omp-cards">' +
           (tb.accounts || [])
             .map(function (a) {
@@ -617,8 +702,8 @@
                 fieldList([
                   ['Account', a.account],
                   ['Name', a.name],
-                  ['Debit', money(a.debit_cents)],
-                  ['Credit', money(a.credit_cents)],
+                  [isMemoAccount(a.account) ? 'Memo debit' : 'Debit', money(a.debit_cents)],
+                  [isMemoAccount(a.account) ? 'Memo credit' : 'Credit', money(a.credit_cents)],
                   ['Net', money(a.net_cents)],
                 ]) +
                 '</article>'
@@ -626,7 +711,7 @@
             })
             .join('') +
           '</div>' +
-          '<div class="omp-table-wrap omp-desktop-only"><table class="omp-table"><thead><tr><th>Account</th><th>Name</th><th>Debit</th><th>Credit</th><th>Net</th></tr></thead><tbody>' +
+          '<div class="omp-table-wrap omp-desktop-only"><table class="omp-table"><thead><tr><th>Account</th><th>Name</th><th>Kind</th><th>Debit</th><th>Credit</th><th>Net</th></tr></thead><tbody>' +
           (tb.accounts || [])
             .map(function (a) {
               return (
@@ -634,6 +719,8 @@
                 esc(a.account) +
                 '</td><td>' +
                 esc(a.name) +
+                '</td><td>' +
+                esc(isMemoAccount(a.account) ? 'memo / tracking' : 'financial') +
                 '</td><td>' +
                 esc(money(a.debit_cents)) +
                 '</td><td>' +
@@ -956,6 +1043,9 @@
     HUB_USAGE_URL: HUB_USAGE_URL,
     HUB_STEWARD_LOGIN: HUB_STEWARD_LOGIN,
     LIVE_API: LIVE_API,
+    financialLineTotals: financialLineTotals,
+    financialTrialTotals: financialTrialTotals,
+    stewardHandoffHref: stewardHandoffHref,
     flagEnabled: flagEnabled,
     isLocalHost: isLocalHost,
     stewardCredentials: stewardCredentials,
