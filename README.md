@@ -43,7 +43,7 @@ Smoke after deploy: open https://omniexchange.org/ · desktop hamburger visible 
 
 ## Membership preview (off by default)
 
-Flag: `OMNI_MEMBERSHIP_PREVIEW`. Default **off**. The committed flag file stays off. On `omniexchange.org` and `www.omniexchange.org`, Exchange enables the preview UI only when `GET https://onemission-omni-chat.azurewebsites.net/api/membership-preview/status` returns the enabled preview status. If that status is missing, 404, or unavailable, the preview stays closed. Sample data and the labeled sample review stay localhost-only.
+Flag: `OMNI_MEMBERSHIP_PREVIEW`. Default **off**. The committed flag file stays off. While that site flag is off, Exchange makes no preview requests and ordinary sign-in is unchanged. Turning on the backend preview flag alone does not show the preview to visitors. If the site flag is later turned on, Exchange still keeps the preview closed unless `GET https://onemission-omni-chat.azurewebsites.net/api/membership-preview/status` returns the enabled preview status. Sample data and the labeled sample review stay localhost-only.
 
 Local review for Tim, with clearly labeled fictional sample data:
 

@@ -106,6 +106,15 @@ const server = http.createServer(function (req, res) {
   const url = new URL(req.url || '/', 'http://127.0.0.1');
   const pathname = url.pathname;
 
+  if (pathname === '/api/membership-preview/session/revoke' && req.method === 'POST') {
+    if (!ENABLE) {
+      sendJson(res, 404, { detail: 'Not Found' });
+      return;
+    }
+    sendJson(res, 200, { ok: true, revoked: true, local_mock: true });
+    return;
+  }
+
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     send(res, 405, 'Preview writes are not accepted. This local server never writes to the live backend.');
     return;

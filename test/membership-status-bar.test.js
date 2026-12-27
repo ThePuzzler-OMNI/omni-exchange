@@ -19,8 +19,10 @@ test('free sample member shows allowance, credits, and estimated usage from the 
   assert.equal(model.sample, true);
   assert.equal(model.membership.title, 'Free ended');
   assert.equal(model.membership.subtitle, 'Period ended');
-  assert.match(model.membership.freeEnds, /Jan|UTC|GMT/);
-  assert.equal(model.allowance.value, '$0.18');
+  assert.match(model.membership.freeEnds, /Jan/);
+  assert.match(model.membership.freeEnds, /E[SD]T/);
+  assert.equal(model.allowance.value, '$0.00');
+  assert.equal(model.allowance.subtitle, 'Free allowance ended');
   assert.equal(model.credits.value, '0');
   assert.equal(model.usage.value, '$0.82');
   assert.match(model.membership.chargeNote, /No automatic charge/);
@@ -76,6 +78,8 @@ test('existing members are not described as newly enrolled in the temporary free
   assert.match(model.membership.chargeNote, /existing membership/);
   assert.equal(model.credits.value, '42');
   assert.equal(model.usage.value, '$0.06');
+  assert.equal(model.usage.subtitle, 'Last 7 days');
+  assert.match(model.credits.note, /Estimated credit value/);
 });
 
 test('stripe trial says it charges afterward', () => {

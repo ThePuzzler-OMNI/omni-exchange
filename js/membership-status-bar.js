@@ -67,7 +67,8 @@
     var d = new Date(value);
     if (isNaN(d.getTime())) return null;
     try {
-      return d.toLocaleString(undefined, {
+      return d.toLocaleString('en-US', {
+        timeZone: 'America/New_York',
         month: 'short',
         day: 'numeric',
         hour: 'numeric',
@@ -163,12 +164,19 @@
       if (liveOverlay) chargeNote = 'This is your existing membership. The temporary free level was not started.';
     }
 
-    var allowanceValue = allowanceCents == null ? UNAVAILABLE : moneyFromCents(allowanceCents);
-    var allowanceSub = temporaryFree ? 'Free allowance left' : 'Free allowance';
+    var freeEnded = temporaryFree && String(status) === 'free_ended';
+    var allowanceValue = freeEnded ? '$0.00' : allowanceCents == null ? UNAVAILABLE : moneyFromCents(allowanceCents);
+    var allowanceSub = freeEnded ? 'Free allowance ended' : temporaryFree ? 'Free allowance left' : 'Free allowance';
     var meter = null;
-    if (allowanceCents != null && allowanceTotal != null && Number(allowanceTotal) > 0) {
+    if (freeEnded) meter = 0;
+    else if (allowanceCents != null && allowanceTotal != null && Number(allowanceTotal) > 0) {
       meter = Math.max(0, Math.min(1, Number(allowanceCents) / Number(allowanceTotal)));
     }
+    var creditNote =
+      pick(member, ['prepaid_balance_label']) ||
+      pick(usage, ['prepaid_balance_label']) ||
+      pick(me, ['prepaid_balance_label']) ||
+      'Estimated credit value, which may include free credits.';
 
     return {
       sample: sampleView,
@@ -195,10 +203,12 @@
       credits: {
         value: credits == null ? UNAVAILABLE : String(credits),
         subtitle: 'Credits',
+        note: creditNote,
       },
       usage: {
         value: usedUsd || UNAVAILABLE,
-        subtitle: 'Used this period',
+        subtitle: liveOverlay ? 'Last 7 days' : 'Used this period',
+        periodLabel: liveOverlay ? 'the last 7 days' : 'this period',
         estimated: true,
       },
     };
@@ -263,13 +273,33 @@
   }
 
   function fetchJson(url, sample) {
-    return fetch(url, { credentials: 'omit', cache: 'no-store', headers: authHeaders(sample) }).then(function (res) {
-      return res.json().catch(function () {
-        return {};
-      }).then(function (data) {
-        return { ok: res.ok, status: res.status, data: data };
-      });
-    });
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (ctrl) {
+        try {
+          ctrl.abort();
+        } catch (e) {}
+      }
+    }, 4000);
+    return fetch(url, {
+      credentials: 'omit',
+      cache: 'no-store',
+      headers: authHeaders(sample),
+      signal: ctrl ? ctrl.signal : undefined,
+    }).then(
+      function (res) {
+        clearTimeout(timer);
+        return res.json().catch(function () {
+          return {};
+        }).then(function (data) {
+          return { ok: res.ok, status: res.status, data: data };
+        });
+      },
+      function () {
+        clearTimeout(timer);
+        return { ok: false, status: 0, data: {} };
+      }
+    );
   }
 
   function ensureCss(doc) {
@@ -290,7 +320,7 @@
       '.oms-meter{display:block;width:100%;height:3px;margin-top:.15rem;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;}' +
       '.oms-meter>span{display:block;height:100%;background:#3dcf8e;}' +
       '.oms-ledger{flex:0 0 auto;}' +
-      '.oms-sample{margin:.35rem auto 0;max-width:52rem;padding:0 1rem;color:#c4a35a;font-size:.72rem;text-align:center;}' +
+      '.oms-sample{margin:.35rem auto 0;max-width:52rem;padding:.15rem 1rem;color:#c4a35a;font-size:.72rem;text-align:center;background:transparent;}' +
       '.oms-panel{position:absolute;z-index:45;width:min(22rem,calc(100vw - 1.5rem));padding:1rem 1rem .9rem;border:1px solid rgba(139,154,171,.28);border-radius:1rem;background:#121a24;color:#e8e4d9;box-shadow:0 16px 40px rgba(0,0,0,.35);}' +
       '.oms-panel h2{margin:0 1.5rem .55rem 0;font-size:1.05rem;}' +
       '.oms-panel .oms-big{margin:0;color:#3dcf8e;font-size:1.7rem;font-weight:700;}' +
@@ -303,14 +333,15 @@
       '@media (min-width:768px){.oms-desktop{display:block;position:relative;}.oms-mobile{display:none !important;}}' +
       '@media (max-width:767px){' +
       '.oms-desktop{display:none !important;}' +
-      '.oms-mobile{display:block;position:fixed;left:0;right:0;bottom:0;z-index:46;padding:.35rem .55rem calc(.45rem + env(safe-area-inset-bottom,0px));background:#0a0f14;border-top:1px solid rgba(255,255,255,.06);}' +
-      '.oms-mobile .oms-bar{width:100%;margin:0;border-radius:1.1rem;}' +
-      '.oms-mobile .oms-item{flex-direction:column;justify-content:center;gap:.12rem;padding:.3rem .15rem;text-align:center;}' +
-      '.oms-mobile .oms-copy{align-items:center;}' +
-      '.oms-mobile .oms-sub{max-width:100%;}' +
-      'body.oms-mobile-pad{padding-bottom:calc(7.6rem + env(safe-area-inset-bottom,0px));}' +
-      '.oms-mobile .oms-sample{margin:.15rem 0 .25rem;}' +
-      '.oms-mobile .oms-panel{position:fixed;left:.7rem;right:.7rem;bottom:calc(5.3rem + env(safe-area-inset-bottom,0px));width:auto;}' +
+      '.oms-mobile{display:block;position:fixed;left:0;right:0;bottom:0;z-index:46;padding:.4rem .55rem calc(.5rem + env(safe-area-inset-bottom,0px));background:#0a0f14;border-top:1px solid rgba(255,255,255,.06);}' +
+      '.oms-mobile .oms-bar{width:100%;margin:0;border-radius:1.1rem;padding:.4rem .3rem;}' +
+      '.oms-mobile .oms-item,.oms-mobile .oms-ledger{flex:1 1 0;min-width:0;overflow:hidden;flex-direction:column;justify-content:center;gap:.18rem;min-height:48px;padding:.35rem .12rem;text-align:center;}' +
+      '.oms-mobile .oms-copy{align-items:center;gap:.08rem;width:100%;overflow:hidden;}' +
+      '.oms-mobile .oms-main{font-size:.74rem;max-width:100%;}' +
+      '.oms-mobile .oms-sub{max-width:100%;font-size:.6rem;line-height:1.2;}' +
+      'body.oms-mobile-pad{padding-bottom:calc(8.1rem + env(safe-area-inset-bottom,0px));}' +
+      '.oms-mobile .oms-sample{margin:0 0 .3rem;padding:.1rem 0;background:#0a0f14;}' +
+      '.oms-mobile .oms-panel{position:fixed;left:.7rem;right:.7rem;bottom:calc(7.3rem + env(safe-area-inset-bottom,0px));width:auto;}' +
       '}';
     doc.head.appendChild(s);
   }
@@ -349,13 +380,25 @@
     );
   }
 
-  function barHtml(model, steward) {
+  function compactSub(text) {
+    var map = {
+      'Period ended': 'Ended',
+      'Free allowance ended': 'Ended',
+      'Free allowance left': 'Left',
+      'Free allowance': 'Left',
+      'Used this period': 'Period',
+      'Last 7 days': '7 days',
+    };
+    return map[text] || text;
+  }
+
+  function barHtml(model, steward, compact) {
     return (
       '<div class="oms-bar" role="toolbar" aria-label="Membership status">' +
-      itemButton('membership', 'membership', model.membership.title, model.membership.subtitle) +
-      itemButton('allowance', 'allowance', model.allowance.value, model.allowance.subtitle, model.allowance.meter) +
+      itemButton('membership', 'membership', model.membership.title, compact ? compactSub(model.membership.subtitle) : model.membership.subtitle) +
+      itemButton('allowance', 'allowance', model.allowance.value, compact ? compactSub(model.allowance.subtitle) : model.allowance.subtitle, model.allowance.meter) +
       itemButton('credits', 'credits', model.credits.value, model.credits.subtitle) +
-      itemButton('usage', 'usage', model.usage.value, model.usage.subtitle) +
+      itemButton('usage', 'usage', model.usage.value, compact ? compactSub(model.usage.subtitle) : model.usage.subtitle) +
       (steward
         ? '<a class="oms-item oms-ledger" href="ledger.html" data-oms-ledger="1" title="Steward ledger">' +
           icon('ledger') +
@@ -415,13 +458,17 @@
       body =
         '<p class="oms-big">' +
         esc(model.credits.value) +
-        '</p><p>Your remaining credit balance.</p>';
+        '</p><p>' +
+        esc(model.credits.note || 'Estimated credit value, which may include free credits.') +
+        '</p>';
     } else {
       title = 'Usage';
       body =
         '<p class="oms-big">' +
         esc(model.usage.value) +
-        '</p><p>Estimated cost for this period.</p>' +
+        '</p><p>Estimated cost for ' +
+        esc(model.usage.periodLabel || 'this period') +
+        '.</p>' +
         (model.allowance.aiUses == null
           ? ''
           : '<div class="oms-row"><span>AI usage</span><strong>' + esc(model.allowance.aiUses) + ' uses</strong></div>') +
@@ -527,7 +574,7 @@
     var mobile = document.createElement('div');
     mobile.className = 'oms-mobile';
     mobile.setAttribute('data-oms-host', 'mobile');
-    mobile.innerHTML = (model.sample ? '<p class="oms-sample">Sample</p>' : '') + barHtml(model, stewardIcon);
+    mobile.innerHTML = (model.sample ? '<p class="oms-sample">Sample</p>' : '') + barHtml(model, stewardIcon, true);
     document.body.appendChild(mobile);
     document.body.classList.add('oms-mobile-pad');
     bindHost(desktop);
@@ -579,6 +626,13 @@
     Promise.all([fetchJson(usageUrl, sample), fetchJson(meUrl, sample)])
       .then(function (pair) {
         if (!pair[0].ok) {
+          if (pair[0].status === 401) {
+            try {
+              if (window.OmniKingdomAuth && window.OmniKingdomAuth.clearMemberPreviewSession) {
+                window.OmniKingdomAuth.clearMemberPreviewSession(window.sessionStorage);
+              }
+            } catch (e) {}
+          }
           renderRefresh('Membership numbers are unavailable right now.');
           return;
         }

@@ -443,13 +443,26 @@ test('signed-in paint shows the first name and Sign out, and Sign out clears the
   auth.writeSession(storage, { name: 'Tim Steward', prov: 'google' }, Date.now());
   sessionStorage.setItem(
     auth.STEWARD_SESSION_KEY,
-    JSON.stringify({ session_token: 'steward-session-example', expires_at: Date.now() + 60000 })
+    JSON.stringify({ session_token: 'preview_steward_example', expires_at: Date.now() + 60000 })
   );
   sessionStorage.setItem(
     auth.MEMBER_SESSION_KEY,
-    JSON.stringify({ session_token: 'member-session-example', role: 'member', expires_at: 0 })
+    JSON.stringify({
+      session_token: 'preview_member_example',
+      role: 'member',
+      expires_at: new Date(Date.now() + 60000).toISOString(),
+    })
   );
-  const box = auth.paint(doc, { location: here, storage, sessionStorage });
+  const revokes = [];
+  const box = auth.paint(doc, {
+    location: here,
+    storage,
+    sessionStorage,
+    fetch(url, opts) {
+      revokes.push({ url, opts });
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ ok: true }) });
+    },
+  });
   const name = box.querySelector('a[data-omni-kingdom-link="name"]');
   const out = box.querySelector('a[data-omni-kingdom-link="out"]');
   assert.equal(name.textContent, 'Tim');
@@ -461,6 +474,11 @@ test('signed-in paint shows the first name and Sign out, and Sign out clears the
   assert.equal(storage.getItem(auth.SESSION_KEY), null);
   assert.equal(sessionStorage.getItem(auth.STEWARD_SESSION_KEY), null);
   assert.equal(sessionStorage.getItem(auth.MEMBER_SESSION_KEY), null);
+  assert.equal(revokes.length, 2);
+  assert.equal(revokes[0].url, 'https://onemission-omni-chat.azurewebsites.net/api/membership-preview/session/revoke');
+  assert.equal(revokes[0].opts.headers.Authorization, 'Bearer preview_member_example');
+  assert.equal(revokes[1].opts.headers.Authorization, 'Bearer preview_steward_example');
+  assert.equal(revokes[0].opts.keepalive, true);
 });
 
 test('an email-shaped name is not shown; Sign out still is', () => {
@@ -569,7 +587,7 @@ test('flag on stores a steward session in sessionStorage and keeps ordinary sign
             Promise.resolve({
               ok: true,
               role: 'steward',
-              session_token: 'steward-session-example',
+              session_token: 'preview_steward_example',
               token_type: 'preview_steward',
               expires_at: now + 900000,
               ttl_sec: 900,
@@ -611,10 +629,50 @@ test('flag on stores a steward session in sessionStorage and keeps ordinary sign
   assert.equal(verifyCall.opts.headers['Content-Type'], 'text/plain');
   assert.equal(storage.getItem(auth.SESSION_KEY).includes('handoff-token-value'), false);
   assert.equal(storage.getItem(auth.STEWARD_SESSION_KEY), null);
+  await new Promise((resolve) => setTimeout(resolve, 0));
   const saved = JSON.parse(sessionStorage.getItem(auth.STEWARD_SESSION_KEY));
-  assert.equal(saved.session_token, 'steward-session-example');
+  assert.equal(saved.session_token, 'preview_steward_example');
   assert.equal(saved.expires_at, now + 900000);
   assert.equal(sessionStorage.getItem(auth.STEWARD_SESSION_KEY).includes('handoff-token-value'), false);
+});
+
+test('sign-in returns before a slow preview session request finishes', async () => {
+  let release;
+  const held = new Promise((resolve) => {
+    release = resolve;
+  });
+  const started = Date.now();
+  const result = await auth.consumeHandoff({
+    location: { pathname: '/', search: '', hash: '#omni_handoff=member-token' },
+    storage: memStorage(),
+    sessionStorage: memStorage(),
+    previewEnabled: true,
+    replaceUrl() {},
+    fetch(url) {
+      if (url === auth.STEWARD_SESSION_URL || url === auth.MEMBER_SESSION_URL) return held;
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve({ ok: true, name: 'Ada Lovelace', prov: 'google', exp: 9 }),
+      });
+    },
+  });
+  assert.equal(result.status, 'signed-in');
+  assert.ok(Date.now() - started < 1000);
+  release({ ok: false, status: 403, json: () => Promise.resolve({ ok: false }) });
+});
+
+test('expired member preview session is cleared', () => {
+  const sessionStorage = memStorage();
+  sessionStorage.setItem(
+    auth.MEMBER_SESSION_KEY,
+    JSON.stringify({
+      session_token: 'preview_member_example',
+      role: 'member',
+      expires_at: '2020-01-01T00:00:00Z',
+    })
+  );
+  assert.equal(auth.readMemberPreviewSession(sessionStorage, Date.now()), null);
+  assert.equal(sessionStorage.getItem(auth.MEMBER_SESSION_KEY), null);
 });
 
 test('ordinary members still sign in when steward-session returns 403', async () => {
@@ -642,8 +700,9 @@ test('ordinary members still sign in when steward-session returns 403', async ()
             Promise.resolve({
               ok: true,
               role: 'member',
-              session_token: 'member-session-example',
+              session_token: 'preview_member_example',
               token_type: 'preview_member',
+              expires_at: '2026-12-30T16:00:00Z',
             }),
         });
       }
@@ -656,9 +715,11 @@ test('ordinary members still sign in when steward-session returns 403', async ()
   assert.equal(result.status, 'signed-in');
   assert.equal(auth.readSession(storage, 50).name, 'Ada Lovelace');
   assert.equal(sessionStorage.getItem(auth.STEWARD_SESSION_KEY), null);
+  await new Promise((resolve) => setTimeout(resolve, 0));
   const member = JSON.parse(sessionStorage.getItem(auth.MEMBER_SESSION_KEY));
-  assert.equal(member.session_token, 'member-session-example');
+  assert.equal(member.session_token, 'preview_member_example');
   assert.equal(member.role, 'member');
+  assert.equal(member.expires_at, Date.parse('2026-12-30T16:00:00Z'));
   assert.equal(storage.getItem(auth.MEMBER_SESSION_KEY), null);
 });
 

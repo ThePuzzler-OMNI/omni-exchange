@@ -10,7 +10,7 @@ const preview = require('../js/membership-preview.js');
 
 const ROOT = path.join(__dirname, '..');
 
-test('preview stays off until the backend status enables it, except localhost sample review', () => {
+test('preview stays off until the site flag and backend status both enable it', () => {
   assert.equal(
     preview.flagEnabled({
       window: { OMNI_MEMBERSHIP_PREVIEW: true },
@@ -21,6 +21,13 @@ test('preview stays off until the backend status enables it, except localhost sa
   assert.equal(
     preview.flagEnabled({
       window: { OMNI_MEMBERSHIP_PREVIEW: false, __omniPreviewStatusOn: true },
+      location: { hostname: 'omniexchange.org' },
+    }),
+    false
+  );
+  assert.equal(
+    preview.flagEnabled({
+      window: { OMNI_MEMBERSHIP_PREVIEW: true, __omniPreviewStatusOn: true },
       location: { hostname: 'omniexchange.org' },
     }),
     true
@@ -60,19 +67,25 @@ test('preview stays off until the backend status enables it, except localhost sa
   assert.equal(preview.statusAllowsPreview(200, { ok: true, preview: false }), false);
 });
 
-test('status probe fails closed when the backend is unavailable', async () => {
+test('site flag off makes no status request, and backend status alone does not enable preview', async () => {
+  let calls = 0;
   const off = await preview.whenReady({
     forceProbe: true,
     window: { OMNI_MEMBERSHIP_PREVIEW: false },
     location: { hostname: 'omniexchange.org' },
     fetch() {
-      return Promise.reject(new Error('offline'));
+      calls += 1;
+      return Promise.resolve({
+        status: 200,
+        json: () => Promise.resolve({ ok: true, preview: true }),
+      });
     },
   });
   assert.equal(off, false);
+  assert.equal(calls, 0);
   const missing = await preview.whenReady({
     forceProbe: true,
-    window: { OMNI_MEMBERSHIP_PREVIEW: false },
+    window: { OMNI_MEMBERSHIP_PREVIEW: true },
     location: { hostname: 'www.omniexchange.org' },
     fetch() {
       return Promise.resolve({
@@ -84,7 +97,7 @@ test('status probe fails closed when the backend is unavailable', async () => {
   assert.equal(missing, false);
   const on = await preview.whenReady({
     forceProbe: true,
-    window: { OMNI_MEMBERSHIP_PREVIEW: false },
+    window: { OMNI_MEMBERSHIP_PREVIEW: true },
     location: { hostname: 'omniexchange.org' },
     fetch(url) {
       assert.equal(url, preview.LIVE_API + '/api/membership-preview/status');
@@ -95,6 +108,9 @@ test('status probe fails closed when the backend is unavailable', async () => {
     },
   });
   assert.equal(on, true);
+  const vercel = fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8');
+  assert.equal(vercel.includes('localhost'), false);
+  assert.equal(vercel.includes('127.0.0.1'), false);
 });
 
 test('hub usage URL follows the profile hash convention', () => {
@@ -288,7 +304,7 @@ test('member preview session can read usage and cannot open the ledger', () => {
         session_token: 'member-session-example',
         role: 'member',
         token_type: 'preview_member',
-        expires_at: 0,
+        expires_at: new Date(Date.now() + 72 * 60 * 60 * 1000).toISOString(),
       }),
     },
     getItem(k) {
@@ -325,7 +341,9 @@ test('usage cards show actual plan, prepaid balance, and plain status words', ()
   assert.equal(card.plan, 'Basic monthly');
   assert.equal(card.status, 'Past due');
   assert.equal(card.prepaid_credits, 42);
-  assert.equal(card.prepaid_label, '$4.20 / 42 credits');
+  assert.match(card.prepaid_label, /42 credits/);
+  assert.match(card.prepaid_label, /Estimated credit value/);
+  assert.equal(card.prepaid_label.includes('purchased'), false);
   assert.equal(preview.plainPlan('payg'), 'Pay as you go');
   assert.equal(preview.plainStatus('free_ended'), 'Free period ended');
   assert.equal(preview.plainStatus('canceled'), 'Canceled');

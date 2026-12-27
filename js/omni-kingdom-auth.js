@@ -181,6 +181,9 @@
     if (env.previewEnabled === true) return true;
     if (env.previewEnabled === false) return false;
     try {
+      if (typeof window !== 'undefined' && window.OmniMembershipPreview && window.OmniMembershipPreview.siteFlagEnabled) {
+        return window.OmniMembershipPreview.siteFlagEnabled() === true;
+      }
       if (typeof window !== 'undefined' && window.OmniMembershipPreview && window.OmniMembershipPreview.flagEnabled) {
         return window.OmniMembershipPreview.flagEnabled() === true;
       }
@@ -189,23 +192,18 @@
   }
 
   function previewReady(env) {
-    env = env || {};
-    if (env.previewEnabled === true || env.previewEnabled === false) {
-      return Promise.resolve(env.previewEnabled === true);
-    }
-    try {
-      if (typeof window !== 'undefined' && window.OmniMembershipPreview && window.OmniMembershipPreview.whenReady) {
-        return Promise.resolve(window.OmniMembershipPreview.whenReady()).then(
-          function (on) {
-            return on === true;
-          },
-          function () {
-            return false;
-          }
-        );
-      }
-    } catch (e) {}
     return Promise.resolve(previewFlagOn(env));
+  }
+
+  function expiryMs(value) {
+    if (value == null || value === '') return 0;
+    if (typeof value === 'string' && String(value).indexOf('T') !== -1) {
+      var parsed = Date.parse(value);
+      return isFinite(parsed) ? parsed : 0;
+    }
+    var n = Number(value);
+    if (!isFinite(n) || n <= 0) return 0;
+    return n < 1e12 ? n * 1000 : n;
   }
 
   function sessionStore(env) {
@@ -302,13 +300,13 @@
       return null;
     }
     var token = data && typeof data.session_token === 'string' ? data.session_token.trim() : '';
-    var exp = Number(data && data.expires_at);
+    var exp = expiryMs(data && data.expires_at);
     var t = typeof now === 'number' ? now : Date.now();
-    if (!token || (isFinite(exp) && exp > 0 && exp <= t)) {
+    if (!token || !exp || exp <= t) {
       clearMemberPreviewSession(storage);
       return null;
     }
-    return { session_token: token, expires_at: isFinite(exp) ? exp : 0, role: 'member' };
+    return { session_token: token, expires_at: exp, role: 'member' };
   }
 
   function writeMemberPreviewSession(storage, fields, now) {
@@ -317,10 +315,12 @@
     if (!token || fields.role !== 'member') return null;
     if (fields.token_type && fields.token_type !== 'preview_member') return null;
     var t = typeof now === 'number' ? now : Date.now();
-    var exp = Number(fields.expires_at);
-    if (isFinite(exp) && exp > 0 && exp < 1e12) exp = exp * 1000;
-    if (!isFinite(exp) || exp <= 0) exp = 0;
-    if (exp && exp <= t) return null;
+    var exp = expiryMs(fields.expires_at);
+    if (!exp) {
+      var ttl = Number(fields.ttl_sec);
+      exp = t + (isFinite(ttl) && ttl > 0 ? ttl : 72 * 60 * 60) * 1000;
+    }
+    if (exp <= t) return null;
     var saved = { session_token: token, expires_at: exp, role: 'member', token_type: 'preview_member' };
     try {
       storage.setItem(MEMBER_SESSION_KEY, JSON.stringify(saved));
@@ -339,9 +339,33 @@
     } catch (e) {}
   }
 
+  function fetchWithTimeout(env, url, opts, ms) {
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = null;
+    var req = Object.assign({}, opts);
+    if (ctrl) req.signal = ctrl.signal;
+    var pending = env.fetch(url, req);
+    var timeout = new Promise(function (resolve) {
+      timer = setTimeout(function () {
+        if (ctrl) {
+          try {
+            ctrl.abort();
+          } catch (e) {}
+        }
+        resolve({ timedOut: true });
+      }, ms);
+    });
+    return Promise.race([pending, timeout]).then(function (res) {
+      if (timer) clearTimeout(timer);
+      return res;
+    });
+  }
+
   function postHandoffSession(env, url, token) {
-    return env
-      .fetch(url, {
+    return fetchWithTimeout(
+      env,
+      url,
+      {
         method: 'POST',
         mode: 'cors',
         cache: 'no-store',
@@ -351,7 +375,9 @@
           Accept: 'application/json',
         },
         body: JSON.stringify({ token: token }),
-      })
+      },
+      4000
+    )
       .then(
         function (res) {
           var parsed = res && typeof res.json === 'function' ? res.json() : null;
@@ -486,7 +512,26 @@
     try {
       if (typeof window !== 'undefined') window.__omniHandoffPending = true;
     } catch (e) {}
-    var previewPending = requestPreviewSessions(env, token);
+    var verifyDone = false;
+    var previewDone = false;
+    var handoffFailed = false;
+    function maybeNotify() {
+      if (verifyDone && previewDone) notifyPreviewSessions();
+    }
+    var previewPending = requestPreviewSessions(env, token).then(
+      function (value) {
+        previewDone = true;
+        if (handoffFailed) revokePreviewSessions(env);
+        maybeNotify();
+        return value;
+      },
+      function () {
+        previewDone = true;
+        if (handoffFailed) revokePreviewSessions(env);
+        maybeNotify();
+        return null;
+      }
+    );
     var verifyPending = env.fetch(hubUrl(env, '/api/kingdom/handoff/verify'), {
       method: 'POST',
       mode: 'cors',
@@ -516,18 +561,14 @@
         }
       )
       .then(function (out) {
-        return Promise.resolve(previewPending).then(
-          function () {
-            return out;
-          },
-          function () {
-            return out;
-          }
-        );
+        verifyDone = true;
+        maybeNotify();
+        return out;
       })
       .then(function (out) {
         if (!out || out.failed) {
-          clearPreviewSessions(sessionStore(env));
+          handoffFailed = true;
+          revokePreviewSessions(env);
           return { status: 'unreachable' };
         }
         var res = out.res;
@@ -536,20 +577,96 @@
           var saved = writeSession(env.storage, { name: data.name, prov: data.prov }, env.now);
           return saved ? { status: 'signed-in' } : { status: 'rejected' };
         }
-        clearPreviewSessions(sessionStore(env));
+        handoffFailed = true;
+        revokePreviewSessions(env);
         return { status: 'rejected' };
       })
       .then(function (result) {
-        try {
-          if (typeof window !== 'undefined') {
-            window.__omniHandoffPending = false;
-            if (typeof document !== 'undefined' && document.dispatchEvent && typeof Event === 'function') {
-              document.dispatchEvent(new Event('omni-preview-sessions-ready'));
-            }
-          }
-        } catch (e) {}
+        verifyDone = true;
+        maybeNotify();
         return result;
       });
+  }
+
+  function notifyPreviewSessions() {
+    try {
+      if (typeof window !== 'undefined') window.__omniHandoffPending = false;
+      if (typeof document !== 'undefined' && document.dispatchEvent && typeof Event === 'function') {
+        document.dispatchEvent(new Event('omni-preview-sessions-ready'));
+      }
+    } catch (e) {}
+  }
+
+  function isPreviewToken(token) {
+    return typeof token === 'string' && token.indexOf('preview_') === 0;
+  }
+
+  function rawPreviewToken(storage, key) {
+    if (!storage) return '';
+    try {
+      var raw = storage.getItem(key);
+      if (!raw) return '';
+      var data = JSON.parse(raw);
+      var token = data && typeof data.session_token === 'string' ? data.session_token.trim() : '';
+      return isPreviewToken(token) ? token : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function revokeUrl(env) {
+    var loc = (env && env.location) || (typeof window !== 'undefined' ? window.location : null);
+    var host = loc && String(loc.hostname || '').toLowerCase();
+    if (host === 'localhost' || host === '127.0.0.1') return '/api/membership-preview/session/revoke';
+    return 'https://onemission-omni-chat.azurewebsites.net/api/membership-preview/session/revoke';
+  }
+
+  function revokePreviewToken(token, fetchFn, url) {
+    if (!isPreviewToken(token) || typeof fetchFn !== 'function') return;
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (ctrl) {
+        try {
+          ctrl.abort();
+        } catch (e) {}
+      }
+    }, 1500);
+    try {
+      fetchFn(url, {
+        method: 'POST',
+        mode: 'cors',
+        cache: 'no-store',
+        credentials: 'omit',
+        keepalive: true,
+        signal: ctrl ? ctrl.signal : undefined,
+        headers: {
+          Authorization: 'Bearer ' + token,
+          Accept: 'application/json',
+        },
+      })
+        .catch(function () {})
+        .then(function () {
+          clearTimeout(timer);
+        });
+    } catch (e) {
+      clearTimeout(timer);
+    }
+  }
+
+  function revokePreviewSessions(env) {
+    env = env || {};
+    var store = sessionStore(env);
+    var tokens = [];
+    var memberToken = rawPreviewToken(store, MEMBER_SESSION_KEY);
+    var stewardToken = rawPreviewToken(store, STEWARD_SESSION_KEY);
+    if (memberToken) tokens.push(memberToken);
+    if (stewardToken && stewardToken !== memberToken) tokens.push(stewardToken);
+    clearPreviewSessions(store);
+    var fetchFn =
+      env.fetch ||
+      (typeof window !== 'undefined' && typeof fetch === 'function' ? fetch.bind(window) : null);
+    var url = revokeUrl(env);
+    for (var i = 0; i < tokens.length; i++) revokePreviewToken(tokens[i], fetchFn, url);
   }
 
   function hasClass(el, name) {
@@ -624,7 +741,13 @@
     if (Object.prototype.hasOwnProperty.call(options, 'session')) session = options.session;
     else session = readSession(storage);
     if (!session || typeof session !== 'object') session = null;
-    if (hadDisplay && !session) clearPreviewSessions(sessionStore(options));
+    if (hadDisplay && !session) {
+      revokePreviewSessions({
+        sessionStorage: sessionStore(options),
+        fetch: options.fetch || (typeof window !== 'undefined' && typeof fetch === 'function' ? fetch.bind(window) : null),
+        location: loc,
+      });
+    }
 
     var box = null;
     var all = doc.querySelectorAll ? doc.querySelectorAll('[data-omni-kingdom-auth]') : [];
@@ -659,7 +782,11 @@
       out.textContent = 'Sign out';
       out.addEventListener('click', function () {
         clearSession(storage);
-        clearPreviewSessions(sessionStore(options));
+        revokePreviewSessions({
+          sessionStorage: sessionStore(options),
+          fetch: options.fetch || (typeof window !== 'undefined' && typeof fetch === 'function' ? fetch.bind(window) : null),
+          location: loc,
+        });
       });
       box.appendChild(out);
     } else {
@@ -768,6 +895,7 @@
     clearStewardSession: clearStewardSession,
     readMemberPreviewSession: readMemberPreviewSession,
     clearMemberPreviewSession: clearMemberPreviewSession,
+    revokePreviewSessions: revokePreviewSessions,
     hubBase: hubBase,
     SESSION_TTL_MS: SESSION_TTL_MS,
     returnUrl: returnUrl,

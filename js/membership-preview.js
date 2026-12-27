@@ -77,12 +77,22 @@
     return status === 200 && data && data.ok === true && data.preview === true;
   }
 
-  function flagEnabled(env) {
+  function siteFlagOn(env) {
     env = env || {};
     var win = env.window || (typeof window !== 'undefined' ? window : null);
     var loc = env.location || (win && win.location) || {};
     if (!previewHostAllowed(loc.hostname)) return false;
+    if (win && Object.prototype.hasOwnProperty.call(win, 'OMNI_MEMBERSHIP_PREVIEW')) {
+      return truthy(win.OMNI_MEMBERSHIP_PREVIEW);
+    }
+    return false;
+  }
+
+  function flagEnabled(env) {
+    env = env || {};
+    if (!siteFlagOn(env)) return false;
     if (Object.prototype.hasOwnProperty.call(env, 'statusEnabled')) return env.statusEnabled === true;
+    var win = env.window || (typeof window !== 'undefined' ? window : null);
     if (localFlagOn(env)) return true;
     if (win && win.__omniPreviewStatusOn === true) return true;
     return false;
@@ -102,20 +112,29 @@
     if (previewReadyState !== null && !env.forceProbe) return Promise.resolve(previewReadyState);
     var win = env.window || (typeof window !== 'undefined' ? window : null);
     var loc = env.location || (win && win.location) || {};
-    if (!previewHostAllowed(loc.hostname)) return Promise.resolve(settlePreviewReady(false));
+    if (!siteFlagOn({ window: win, location: loc })) return Promise.resolve(settlePreviewReady(false));
     if (localFlagOn({ window: win, location: loc })) return Promise.resolve(settlePreviewReady(true));
     var fetchFn = env.fetch || (typeof fetch === 'function' ? fetch : null);
     if (!fetchFn) return Promise.resolve(settlePreviewReady(false));
     var statusUrl = isLocalHost(loc.hostname) ? '/api/membership-preview/status' : STATUS_URL;
+    var timed = false;
+    var timer = setTimeout(function () {
+      timed = true;
+      settlePreviewReady(false);
+    }, 2500);
     return fetchFn(statusUrl, { credentials: 'omit', cache: 'no-store', headers: { Accept: 'application/json' } })
       .then(function (res) {
         return res.json().catch(function () {
           return {};
         }).then(function (data) {
+          clearTimeout(timer);
+          if (timed) return false;
           return settlePreviewReady(statusAllowsPreview(res.status, data));
         });
       })
       .catch(function () {
+        clearTimeout(timer);
+        if (timed) return false;
         return settlePreviewReady(false);
       });
   }
@@ -220,6 +239,17 @@
     }
   }
 
+  function expiryMs(value) {
+    if (value == null || value === '') return 0;
+    if (typeof value === 'string' && value.indexOf('T') !== -1) {
+      var parsed = Date.parse(value);
+      return isFinite(parsed) ? parsed : 0;
+    }
+    var n = Number(value);
+    if (!isFinite(n) || n <= 0) return 0;
+    return n < 1e12 ? n * 1000 : n;
+  }
+
   function readMemberPreviewSession(env) {
     env = env || {};
     var store = env.sessionStorage || safeStorage('session');
@@ -233,8 +263,8 @@
       if (!raw) return '';
       var data = JSON.parse(raw);
       var token = data && typeof data.session_token === 'string' ? data.session_token.trim() : '';
-      var exp = Number(data && data.expires_at);
-      if (!token || (isFinite(exp) && exp > 0 && exp <= Date.now())) {
+      var exp = expiryMs(data && data.expires_at);
+      if (!token || !exp || exp <= Date.now()) {
         store.removeItem(MEMBER_PREVIEW_SESSION_KEY);
         return '';
       }
@@ -441,14 +471,37 @@
     if (!usd || (Number(credits) > 0 && usd === '0.00')) {
       usd = (Math.round(credits * 10) / 100).toFixed(2);
     }
+    var balanceLabel =
+      member.prepaid_balance_label ||
+      payload.prepaid_balance_label ||
+      'Estimated credit value, which may include free credits';
     return {
       plan: plainPlan(plan),
       status: plainStatus(status),
       prepaid_credits: credits,
       prepaid_usd: usd,
-      prepaid_label: '$' + usd + ' / ' + credits + ' credits',
+      prepaid_label: credits + ' credits · $' + usd + ' · ' + balanceLabel,
       live_overlay: !!(member.live_overlay || payload.live_overlay),
     };
+  }
+
+  function formatEastern(value) {
+    if (!value) return '—';
+    var d = new Date(value);
+    if (isNaN(d.getTime())) return String(value);
+    try {
+      return d.toLocaleString('en-US', {
+        timeZone: 'America/New_York',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZoneName: 'short',
+      });
+    } catch (e) {
+      return d.toISOString();
+    }
   }
 
   function ensurePreviewCss(doc) {
@@ -623,17 +676,33 @@
   }
 
   function fetchJson(url, opts) {
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (ctrl) {
+        try {
+          ctrl.abort();
+        } catch (e) {}
+      }
+    }, 4000);
     return fetch(url, {
       credentials: 'omit',
       cache: 'no-store',
       headers: authHeaders(opts),
-    }).then(function (res) {
-      return res.json().catch(function () {
-        return {};
-      }).then(function (data) {
-        return { ok: res.ok, status: res.status, data: data };
-      });
-    });
+      signal: ctrl ? ctrl.signal : undefined,
+    }).then(
+      function (res) {
+        clearTimeout(timer);
+        return res.json().catch(function () {
+          return {};
+        }).then(function (data) {
+          return { ok: res.ok, status: res.status, data: data };
+        });
+      },
+      function () {
+        clearTimeout(timer);
+        return { ok: false, status: 0, data: {} };
+      }
+    );
   }
 
   function fieldList(pairs) {
@@ -986,6 +1055,7 @@
     var period = payload.this_period || {};
     var member = payload.member || {};
     var card = usageCard(payload);
+    var periodLabel = card.live_overlay ? 'Last 7 days' : 'This period';
     var sampleReview = opts.sampleReview === true;
     var options = (members || [])
       .map(function (m) {
@@ -1020,10 +1090,14 @@
       banner +
       picker +
       '<div class="omp-grid cols-2">' +
-      '<div class="omp-stat"><div class="omp-muted">This period · AI usage</div><div class="n">' +
+      '<div class="omp-stat"><div class="omp-muted">' +
+      esc(periodLabel) +
+      ' · AI usage</div><div class="n">' +
       esc(period.ai_usage_count) +
       '</div></div>' +
-      '<div class="omp-stat"><div class="omp-muted">This period · SMS segments</div><div class="n">' +
+      '<div class="omp-stat"><div class="omp-muted">' +
+      esc(periodLabel) +
+      ' · SMS segments</div><div class="n">' +
       esc(period.sms_segments) +
       '</div></div>' +
       '<div class="omp-stat"><div class="omp-muted">Measured cost · Estimated</div><div class="n">' +
@@ -1048,16 +1122,22 @@
       esc(card.status) +
       '</p>' +
       '<p class="mt-2">Allowance left: ' +
-      esc(member.allowance_left_usd ? '$' + member.allowance_left_usd : money(payload.allowance_left_cents)) +
+      esc(
+        String(card.status).toLowerCase().indexOf('ended') !== -1
+          ? '$0.00'
+          : member.allowance_left_usd
+            ? '$' + member.allowance_left_usd
+            : money(payload.allowance_left_cents)
+      ) +
       '</p>' +
-      '<p class="mt-2">Prepaid balance: ' +
+      '<p class="mt-2">Credit balance: ' +
       esc(card.prepaid_label) +
       '</p>' +
       '<p class="mt-2">Renewal date: ' +
-      esc(member.renewal_at || payload.renewal_at || '—') +
+      esc(formatEastern(member.renewal_at || payload.renewal_at)) +
       '</p>' +
       '<p class="mt-2">Free-period end: ' +
-      esc(member.free_ends_at || payload.free_period_end || '—') +
+      esc(formatEastern(member.free_ends_at || payload.free_period_end)) +
       '</p>' +
       '<p class="mt-3 text-sm omp-muted">Rounding rule and free-level amounts are sample settings, not decided. Nothing is charged automatically.</p>' +
       '</div>';
@@ -1270,6 +1350,7 @@
     financialTrialTotals: financialTrialTotals,
     stewardHandoffHref: stewardHandoffHref,
     flagEnabled: flagEnabled,
+    siteFlagEnabled: siteFlagOn,
     whenReady: whenReady,
     statusAllowsPreview: statusAllowsPreview,
     isLocalHost: isLocalHost,
