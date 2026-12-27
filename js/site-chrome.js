@@ -9,21 +9,6 @@
   if (window.__oeSiteChrome) return;
   window.__oeSiteChrome = true;
 
-  (function loadKingdomAuth() {
-    if (document.querySelector('script[src*="omni-kingdom-auth.js"]')) return;
-    var src = 'js/omni-kingdom-auth.js';
-    var cur = document.currentScript;
-    var from = (cur && cur.src) || (cur && cur.getAttribute && cur.getAttribute('src')) || '';
-    if (from && /site-chrome\.js($|\?)/.test(from)) {
-      src = from.replace(/site-chrome\.js(?=$|\?)/, 'omni-kingdom-auth.js');
-    }
-    var s = document.createElement('script');
-    s.src = src;
-    s.async = true;
-    s.setAttribute('data-omni-kingdom-loader', '');
-    (document.head || document.documentElement).appendChild(s);
-  })();
-
   (function loadMembershipPreview() {
     if (document.querySelector('script[src*="membership-preview.js"]')) return;
     var flagSrc = 'js/membership-preview-flag.js';
@@ -44,6 +29,21 @@
     }
     append(flagSrc, 'membership-preview-flag.js');
     append(previewSrc, 'membership-preview.js');
+  })();
+
+  (function loadKingdomAuth() {
+    if (document.querySelector('script[src*="omni-kingdom-auth.js"]')) return;
+    var src = 'js/omni-kingdom-auth.js';
+    var cur = document.currentScript;
+    var from = (cur && cur.src) || (cur && cur.getAttribute && cur.getAttribute('src')) || '';
+    if (from && /site-chrome\.js($|\?)/.test(from)) {
+      src = from.replace(/site-chrome\.js(?=$|\?)/, 'omni-kingdom-auth.js');
+    }
+    var s = document.createElement('script');
+    s.src = src;
+    s.async = false;
+    s.setAttribute('data-omni-kingdom-loader', '');
+    (document.head || document.documentElement).appendChild(s);
   })();
 
   var KIT = 'network-template-kit-v1';

@@ -39,6 +39,8 @@
   var START_URL = HUB + '/api/kingdom/handoff/start';
   var SIGNOUT_URL = HUB + '/api/kingdom/handoff/signout';
   var VERIFY_URL = HUB + '/api/kingdom/handoff/verify';
+  var STEWARD_SESSION_URL = HUB + '/api/kingdom/handoff/steward-session';
+  var STEWARD_SESSION_KEY = 'omni_steward_session';
   var SESSION_KEY = 'omni_kingdom_session';
   var SESSION_TTL_MS = 14 * 24 * 60 * 60 * 1000;
   var MAX_TOKEN_LEN = 4096;
@@ -151,6 +153,135 @@
     } catch (e) {}
   }
 
+  function previewFlagOn(env) {
+    env = env || {};
+    if (env.previewEnabled === true) return true;
+    if (env.previewEnabled === false) return false;
+    try {
+      if (typeof window === 'undefined' || !window.location) return false;
+      var host = String(window.location.hostname || '').toLowerCase();
+      if (host !== 'localhost' && host !== '127.0.0.1') return false;
+      var v = window.OMNI_MEMBERSHIP_PREVIEW;
+      if (v === true) return true;
+      var s = String(v == null ? '' : v)
+        .trim()
+        .toLowerCase();
+      return s === '1' || s === 'true' || s === 'yes' || s === 'on';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function sessionStore(env) {
+    if (env && env.sessionStorage) return env.sessionStorage;
+    try {
+      return window.sessionStorage;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function clearStewardSession(storage) {
+    if (!storage) return;
+    try {
+      storage.removeItem(STEWARD_SESSION_KEY);
+    } catch (e) {}
+  }
+
+  function readStewardSession(storage, now) {
+    if (!storage) return null;
+    var raw;
+    try {
+      raw = storage.getItem(STEWARD_SESSION_KEY);
+    } catch (e) {
+      return null;
+    }
+    if (!raw) return null;
+    var data;
+    try {
+      data = JSON.parse(raw);
+    } catch (e2) {
+      clearStewardSession(storage);
+      return null;
+    }
+    var token = data && typeof data.session_token === 'string' ? data.session_token.trim() : '';
+    var exp = Number(data && data.expires_at);
+    var t = typeof now === 'number' ? now : Date.now();
+    if (!token || !isFinite(exp) || exp <= t) {
+      clearStewardSession(storage);
+      return null;
+    }
+    return { session_token: token, expires_at: exp };
+  }
+
+  function writeStewardSession(storage, fields, now) {
+    if (!storage || !fields) return null;
+    var token = typeof fields.session_token === 'string' ? fields.session_token.trim() : '';
+    if (!token) return null;
+    var t = typeof now === 'number' ? now : Date.now();
+    var exp = Number(fields.expires_at);
+    if (!isFinite(exp) || exp <= 0) {
+      var ttl = Number(fields.ttl_sec);
+      exp = t + (isFinite(ttl) && ttl > 0 ? ttl : 900) * 1000;
+    } else if (exp < 1e12) {
+      exp = exp * 1000;
+    }
+    if (exp <= t) return null;
+    var saved = { session_token: token, expires_at: exp };
+    try {
+      storage.setItem(STEWARD_SESSION_KEY, JSON.stringify(saved));
+    } catch (e) {
+      return null;
+    }
+    return saved;
+  }
+
+  function requestStewardSession(env, token) {
+    var store = sessionStore(env);
+    if (!previewFlagOn(env) || !token || typeof env.fetch !== 'function') {
+      return Promise.resolve(null);
+    }
+    return env
+      .fetch(STEWARD_SESSION_URL, {
+        method: 'POST',
+        mode: 'cors',
+        cache: 'no-store',
+        credentials: 'omit',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({ token: token }),
+      })
+      .then(
+        function (res) {
+          var parsed = res && typeof res.json === 'function' ? res.json() : null;
+          return Promise.resolve(parsed).then(
+            function (data) {
+              return { res: res, data: data };
+            },
+            function () {
+              return { res: res, data: null };
+            }
+          );
+        },
+        function () {
+          return { failed: true };
+        }
+      )
+      .then(function (out) {
+        if (!out || out.failed || !out.res || !out.res.ok || !out.data || out.data.ok !== true) {
+          clearStewardSession(store);
+          return null;
+        }
+        if (out.data.role !== 'steward') {
+          clearStewardSession(store);
+          return null;
+        }
+        return writeStewardSession(store, out.data, env.now);
+      });
+  }
+
   function readSession(storage, now) {
     if (!storage) return null;
     var raw;
@@ -216,6 +347,7 @@
     if (token.length > MAX_TOKEN_LEN || typeof env.fetch !== 'function') {
       return Promise.resolve({ status: 'rejected' });
     }
+    var stewardPending = requestStewardSession(env, token);
     return env
       .fetch(VERIFY_URL, {
         method: 'POST',
@@ -245,13 +377,27 @@
         }
       )
       .then(function (out) {
-        if (!out || out.failed) return { status: 'unreachable' };
+        return Promise.resolve(stewardPending).then(
+          function () {
+            return out;
+          },
+          function () {
+            return out;
+          }
+        );
+      })
+      .then(function (out) {
+        if (!out || out.failed) {
+          clearStewardSession(sessionStore(env));
+          return { status: 'unreachable' };
+        }
         var res = out.res;
         var data = out.data;
         if (res && res.ok && data && data.ok === true) {
           var saved = writeSession(env.storage, { name: data.name, prov: data.prov }, env.now);
           return saved ? { status: 'signed-in' } : { status: 'rejected' };
         }
+        clearStewardSession(sessionStore(env));
         return { status: 'rejected' };
       });
   }
@@ -319,9 +465,16 @@
     if (!host) return null;
     var storage = options.storage || null;
     var session;
+    var hadDisplay = false;
+    if (storage) {
+      try {
+        hadDisplay = !!storage.getItem(SESSION_KEY);
+      } catch (e) {}
+    }
     if (Object.prototype.hasOwnProperty.call(options, 'session')) session = options.session;
     else session = readSession(storage);
     if (!session || typeof session !== 'object') session = null;
+    if (hadDisplay && !session) clearStewardSession(sessionStore(options));
 
     var box = null;
     var all = doc.querySelectorAll ? doc.querySelectorAll('[data-omni-kingdom-auth]') : [];
@@ -356,6 +509,7 @@
       out.textContent = 'Sign out';
       out.addEventListener('click', function () {
         clearSession(storage);
+        clearStewardSession(sessionStore(options));
       });
       box.appendChild(out);
     } else {
@@ -454,7 +608,11 @@
     START_URL: START_URL,
     SIGNOUT_URL: SIGNOUT_URL,
     VERIFY_URL: VERIFY_URL,
+    STEWARD_SESSION_URL: STEWARD_SESSION_URL,
+    STEWARD_SESSION_KEY: STEWARD_SESSION_KEY,
     SESSION_KEY: SESSION_KEY,
+    readStewardSession: readStewardSession,
+    clearStewardSession: clearStewardSession,
     SESSION_TTL_MS: SESSION_TTL_MS,
     returnUrl: returnUrl,
     signInHref: signInHref,

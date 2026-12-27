@@ -439,8 +439,13 @@ test('paints one Sign in control into the primary nav, not the kingdom bar or th
 test('signed-in paint shows the first name and Sign out, and Sign out clears the session', () => {
   const doc = exchangeDoc();
   const storage = memStorage();
+  const sessionStorage = memStorage();
   auth.writeSession(storage, { name: 'Tim Steward', prov: 'google' }, Date.now());
-  const box = auth.paint(doc, { location: here, storage });
+  sessionStorage.setItem(
+    auth.STEWARD_SESSION_KEY,
+    JSON.stringify({ session_token: 'steward-session-example', expires_at: Date.now() + 60000 })
+  );
+  const box = auth.paint(doc, { location: here, storage, sessionStorage });
   const name = box.querySelector('a[data-omni-kingdom-link="name"]');
   const out = box.querySelector('a[data-omni-kingdom-link="out"]');
   assert.equal(name.textContent, 'Tim');
@@ -450,6 +455,7 @@ test('signed-in paint shows the first name and Sign out, and Sign out clears the
   assert.equal(new URL(out.href).pathname, '/api/kingdom/handoff/signout');
   out.click();
   assert.equal(storage.getItem(auth.SESSION_KEY), null);
+  assert.equal(sessionStorage.getItem(auth.STEWARD_SESSION_KEY), null);
 });
 
 test('an email-shaped name is not shown; Sign out still is', () => {
@@ -490,11 +496,136 @@ test('chrome that has not painted yet is left alone; a page without chrome gets 
 test('expired local session paints Sign in', () => {
   const doc = exchangeDoc();
   const storage = memStorage();
+  const sessionStorage = memStorage();
   storage.setItem(
     auth.SESSION_KEY,
     JSON.stringify({ name: 'Tim', prov: 'google', exp_local: 1 })
   );
-  const box = auth.paint(doc, { location: here, storage });
+  sessionStorage.setItem(
+    auth.STEWARD_SESSION_KEY,
+    JSON.stringify({ session_token: 'steward-session-example', expires_at: Date.now() + 60000 })
+  );
+  const box = auth.paint(doc, { location: here, storage, sessionStorage });
   assert.equal(box.querySelector('a').textContent, 'Sign in');
   assert.equal(storage.getItem(auth.SESSION_KEY), null);
+  assert.equal(sessionStorage.getItem(auth.STEWARD_SESSION_KEY), null);
+});
+
+test('flag off keeps the existing verify handoff and does not request a steward session', async () => {
+  const calls = [];
+  const result = await auth.consumeHandoff({
+    location: { pathname: '/ledger', search: '', hash: '#omni_handoff=member-token' },
+    storage: memStorage(),
+    sessionStorage: memStorage(),
+    previewEnabled: false,
+    replaceUrl() {},
+    fetch(url, opts) {
+      calls.push({ url, opts });
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve({ ok: true, name: 'Ada Lovelace', prov: 'google', exp: 9 }),
+      });
+    },
+  });
+  assert.equal(result.status, 'signed-in');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, auth.VERIFY_URL);
+  assert.equal(calls[0].opts.headers['Content-Type'], 'text/plain');
+});
+
+test('flag on stores a steward session in sessionStorage and keeps ordinary sign-in', async () => {
+  const storage = memStorage();
+  const sessionStorage = memStorage();
+  const calls = [];
+  const now = 1_700_000_000_000;
+  const result = await auth.consumeHandoff({
+    location: {
+      origin: 'https://omniexchange.org',
+      pathname: '/ledger',
+      search: '',
+      hash: '#omni_handoff=handoff-token-value',
+    },
+    storage,
+    sessionStorage,
+    previewEnabled: true,
+    now,
+    replaceUrl() {},
+    fetch(url, opts) {
+      calls.push({ url, opts });
+      if (url === auth.STEWARD_SESSION_URL) {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              ok: true,
+              role: 'steward',
+              session_token: 'steward-session-example',
+              expires_at: now + 900000,
+            }),
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve({ ok: true, name: 'Tim Steward', prov: 'google', exp: 9 }),
+      });
+    },
+  });
+  assert.equal(result.status, 'signed-in');
+  assert.equal(calls.length, 2);
+  const stewardCall = calls.find((c) => c.url === auth.STEWARD_SESSION_URL);
+  const verifyCall = calls.find((c) => c.url === auth.VERIFY_URL);
+  assert.ok(stewardCall);
+  assert.ok(verifyCall);
+  assert.equal(stewardCall.url.includes('handoff-token-value'), false);
+  assert.equal(stewardCall.opts.method, 'POST');
+  assert.equal(stewardCall.opts.credentials, 'omit');
+  assert.equal(stewardCall.opts.headers['Content-Type'], 'application/json');
+  assert.deepEqual(JSON.parse(stewardCall.opts.body), { token: 'handoff-token-value' });
+  assert.equal(verifyCall.opts.headers['Content-Type'], 'text/plain');
+  assert.equal(storage.getItem(auth.SESSION_KEY).includes('handoff-token-value'), false);
+  assert.equal(storage.getItem(auth.STEWARD_SESSION_KEY), null);
+  const saved = JSON.parse(sessionStorage.getItem(auth.STEWARD_SESSION_KEY));
+  assert.equal(saved.session_token, 'steward-session-example');
+  assert.equal(saved.expires_at, now + 900000);
+  assert.equal(sessionStorage.getItem(auth.STEWARD_SESSION_KEY).includes('handoff-token-value'), false);
+});
+
+test('ordinary members still sign in when steward-session returns 403', async () => {
+  const storage = memStorage();
+  const sessionStorage = memStorage();
+  const result = await auth.consumeHandoff({
+    location: { pathname: '/', search: '', hash: '#omni_handoff=member-token' },
+    storage,
+    sessionStorage,
+    previewEnabled: true,
+    now: 50,
+    replaceUrl() {},
+    fetch(url) {
+      if (url === auth.STEWARD_SESSION_URL) {
+        return Promise.resolve({
+          ok: false,
+          status: 403,
+          json: () => Promise.resolve({ ok: false, detail: 'Steward only' }),
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve({ ok: true, name: 'Ada Lovelace', prov: 'aad', exp: 9 }),
+      });
+    },
+  });
+  assert.equal(result.status, 'signed-in');
+  assert.equal(auth.readSession(storage, 50).name, 'Ada Lovelace');
+  assert.equal(sessionStorage.getItem(auth.STEWARD_SESSION_KEY), null);
+});
+
+test('expired steward session is cleared and is not ledger proof', () => {
+  const sessionStorage = memStorage();
+  const now = 1000;
+  sessionStorage.setItem(
+    auth.STEWARD_SESSION_KEY,
+    JSON.stringify({ session_token: 'steward-session-example', expires_at: now })
+  );
+  assert.equal(auth.readStewardSession(sessionStorage, now), null);
+  assert.equal(sessionStorage.getItem(auth.STEWARD_SESSION_KEY), null);
 });

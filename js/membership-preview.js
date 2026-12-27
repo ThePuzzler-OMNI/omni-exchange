@@ -28,7 +28,7 @@
   var HUB_STEWARD_LOGIN =
     'https://onemissionnetworkandinstitute.org/login.html?admin=1&redirect=' +
     encodeURIComponent('/MasterPuzzlerCmdCntr.html');
-  var PREVIEW_SESSION_KEY = 'omni_preview_steward_session';
+  var PREVIEW_SESSION_KEY = 'omni_steward_session';
   var LIVE_API = 'https://onemission-omni-chat.azurewebsites.net';
   var MEMBER_SESSION_KEY = 'omni_member_session_v1';
   var GOOGLE_SESSION_KEY = 'omni_google_session_v1';
@@ -137,15 +137,26 @@
 
   function readPreviewSession(env) {
     env = env || {};
-    var stores = [env.sessionStorage || safeStorage('session'), env.localStorage || safeStorage()];
-    for (var i = 0; i < stores.length; i++) {
-      if (!stores[i]) continue;
-      try {
-        var t = String(stores[i].getItem(PREVIEW_SESSION_KEY) || '').trim();
-        if (t) return t;
-      } catch (e) {}
+    var store = env.sessionStorage || safeStorage('session');
+    if (!store) return '';
+    if (typeof window !== 'undefined' && window.OmniKingdomAuth && window.OmniKingdomAuth.readStewardSession) {
+      var live = window.OmniKingdomAuth.readStewardSession(store);
+      return live && live.session_token ? live.session_token : '';
     }
-    return '';
+    try {
+      var raw = store.getItem(PREVIEW_SESSION_KEY);
+      if (!raw) return '';
+      var data = JSON.parse(raw);
+      var token = data && typeof data.session_token === 'string' ? data.session_token.trim() : '';
+      var exp = Number(data && data.expires_at);
+      if (!token || !isFinite(exp) || exp <= Date.now()) {
+        store.removeItem(PREVIEW_SESSION_KEY);
+        return '';
+      }
+      return token;
+    } catch (e) {
+      return '';
+    }
   }
 
   function stewardCredentials(env) {

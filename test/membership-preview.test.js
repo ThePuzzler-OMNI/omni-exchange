@@ -61,8 +61,8 @@ test('website code does not embed admin secrets or sample session tokens', () =>
   for (const rel of files) {
     const text = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     assert.equal(/OMNI_ADMIN_SECRET\s*[:=]\s*['"][^'"]+['"]/.test(text), false, rel);
-    assert.equal(/session_token/.test(text), false, rel);
     assert.equal(/preview_[A-Za-z0-9]{20,}/.test(text), false, rel);
+    assert.equal(/preview_steward_[A-Za-z0-9_-]{8,}/.test(text), false, rel);
     assert.equal(/X-OMNI-Admin-Secret['"]?\s*:/.test(text), false, rel);
   }
 });
@@ -170,10 +170,71 @@ test('subscription amounts exclude OMNI memo lines', () => {
   assert.ok(financial.debit_cents < ledger.trial_balance.total_debit_cents);
 });
 
+test('steward session in sessionStorage is ledger proof until it expires', () => {
+  const now = Date.now();
+  const sessionStorage = {
+    data: {
+      omni_steward_session: JSON.stringify({
+        session_token: 'steward-session-example',
+        expires_at: now + 60000,
+      }),
+    },
+    getItem(k) {
+      return Object.prototype.hasOwnProperty.call(this.data, k) ? this.data[k] : null;
+    },
+    removeItem(k) {
+      delete this.data[k];
+    },
+  };
+  const creds = preview.stewardCredentials({
+    localStorage: { getItem() { return null; } },
+    sessionStorage,
+  });
+  assert.equal(creds.present, true);
+  assert.equal(creds.memberSession, 'steward-session-example');
+
+  sessionStorage.data.omni_steward_session = JSON.stringify({
+    session_token: 'steward-session-example',
+    expires_at: now - 1,
+  });
+  assert.equal(
+    preview.stewardCredentials({
+      localStorage: { getItem() { return null; } },
+      sessionStorage,
+    }).present,
+    false
+  );
+  assert.equal(sessionStorage.getItem('omni_steward_session'), null);
+
+  assert.equal(
+    preview.stewardCredentials({
+      localStorage: {
+        getItem(k) {
+          if (k === 'omni_steward_session') {
+            return JSON.stringify({
+              session_token: 'steward-session-example',
+              expires_at: now + 60000,
+            });
+          }
+          return null;
+        },
+      },
+      sessionStorage: { getItem() { return null; }, removeItem() {} },
+    }).present,
+    false
+  );
+});
+
 test('ledger page source fails closed without steward credentials', () => {
   const js = fs.readFileSync(path.join(ROOT, 'js/membership-preview.js'), 'utf8');
   assert.match(js, /\/api\/membership-preview\/admin\/ledger/);
   assert.match(js, /Display-only sessions and ordinary members cannot open the ledger/);
   assert.match(js, /X-OMNI-Google-ID-Token/);
+  assert.match(js, /Authorization = 'Bearer '/);
+  assert.match(js, /omni_steward_session/);
   assert.equal(js.includes('if (!readSession())'), false);
+  const authJs = fs.readFileSync(path.join(ROOT, 'js/omni-kingdom-auth.js'), 'utf8');
+  assert.match(authJs, /\/api\/kingdom\/handoff\/steward-session/);
+  assert.match(authJs, /sessionStorage/);
+  assert.equal(authJs.includes('localStorage.setItem(STEWARD_SESSION_KEY'), false);
 });
