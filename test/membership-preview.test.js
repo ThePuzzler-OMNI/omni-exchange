@@ -64,7 +64,6 @@ test('website code does not embed admin secrets or sample session tokens', () =>
     assert.equal(/session_token/.test(text), false, rel);
     assert.equal(/preview_[A-Za-z0-9]{20,}/.test(text), false, rel);
     assert.equal(/X-OMNI-Admin-Secret['"]?\s*:/.test(text), false, rel);
-    assert.equal(text.includes('onemission-omni-chat.azurewebsites.net/api/membership-preview'), false, rel);
   }
 });
 
@@ -122,4 +121,41 @@ test('existing public pages and nav registry are preserved', () => {
 test('flag file defaults off', () => {
   const flag = fs.readFileSync(path.join(ROOT, 'js/membership-preview-flag.js'), 'utf8');
   assert.match(flag, /OMNI_MEMBERSHIP_PREVIEW = false/);
+});
+
+test('display-only kingdom sessions cannot prove steward access', () => {
+  assert.equal(
+    preview.displaySessionCannotOpenLedger({
+      localStorage: {
+        getItem(k) {
+          if (k === 'omni_kingdom_session') {
+            return JSON.stringify({ name: 'Tim Review', prov: 'google', exp_local: Date.now() + 10000 });
+          }
+          return null;
+        },
+      },
+      sessionStorage: { getItem() { return null; } },
+    }),
+    true
+  );
+  assert.equal(
+    preview.stewardCredentials({
+      localStorage: {
+        getItem(k) {
+          if (k === 'omni_member_session_v1') return 'member-session-example';
+          return null;
+        },
+      },
+      sessionStorage: { getItem() { return null; } },
+    }).present,
+    true
+  );
+});
+
+test('ledger page source fails closed without steward credentials', () => {
+  const js = fs.readFileSync(path.join(ROOT, 'js/membership-preview.js'), 'utf8');
+  assert.match(js, /\/api\/membership-preview\/admin\/ledger/);
+  assert.match(js, /Display-only sessions and ordinary members cannot open the ledger/);
+  assert.match(js, /X-OMNI-Google-ID-Token/);
+  assert.equal(js.includes('if (!readSession())'), false);
 });

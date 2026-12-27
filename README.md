@@ -51,9 +51,9 @@ Local review for Tim, with clearly labeled fictional sample data:
 node scripts/local-preview.js --enable-preview
 ```
 
-Then open http://127.0.0.1:5500 and use the existing Sign in control. Steward ledger: `/ledger.html`. Member usage door: `/my-usage.html`, which also links to https://onemissionnetworkandinstitute.org/profile.html#my-usage.
+Then open http://127.0.0.1:5500. Steward ledger: `/ledger.html`. Member usage door: `/my-usage.html`, which also links to https://onemissionnetworkandinstitute.org/profile.html#my-usage.
 
-The local server never sends preview writes to the live backend. Website code never embeds `OMNI_ADMIN_SECRET` or sample session tokens. Steward authorization remains the existing One Mission steward sign-in (`login.html?admin=1`).
+The ledger calls `GET /api/membership-preview/admin/ledger` with the existing hub member session or Google ID token. A display-only Exchange session cannot open it. On localhost, Tim can also open the labeled local sample-data review. The local server never sends preview writes to the live backend. Website code never embeds `OMNI_ADMIN_SECRET` or sample session tokens. Steward authorization remains the existing One Mission steward sign-in (`login.html?admin=1`).
 
 Default local serve, flag off:
 

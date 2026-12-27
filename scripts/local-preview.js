@@ -5,7 +5,9 @@
  *   node scripts/local-preview.js              # flag off (same as production)
  *   node scripts/local-preview.js --enable-preview
  *
- * Serves fictional sample JSON only. Never proxies writes to the live backend.
+ * Serves a same-origin mock of the membership preview read API.
+ * Display-only kingdom sessions are not accepted.
+ * Never proxies writes to the live backend.
  * Never prints or embeds admin secrets or sample session tokens.
  */
 'use strict';
@@ -41,6 +43,10 @@ function send(res, status, body, type) {
   res.end(body);
 }
 
+function sendJson(res, status, payload) {
+  send(res, status, JSON.stringify(payload), TYPES['.json']);
+}
+
 function safeJoin(base, reqPath) {
   const decoded = decodeURIComponent((reqPath || '/').split('?')[0]);
   const cleaned = path.normalize(decoded).replace(/^(\.\.[/\\])+/, '');
@@ -58,6 +64,42 @@ function serveFile(res, filePath) {
     const ext = path.extname(filePath).toLowerCase();
     send(res, 200, data, TYPES[ext] || 'application/octet-stream');
   });
+}
+
+function readFixture(name) {
+  return JSON.parse(fs.readFileSync(path.join(FIXTURES, name), 'utf8'));
+}
+
+function header(req, name) {
+  return String(req.headers[name] || '').trim();
+}
+
+function memberSession(req) {
+  const auth = header(req, 'authorization');
+  if (auth.toLowerCase().startsWith('bearer ')) return auth.slice(7).trim();
+  return header(req, 'x-omni-member-session');
+}
+
+function googleToken(req) {
+  return header(req, 'x-omni-google-id-token') || header(req, 'x-omni-google-credential');
+}
+
+function localSampleReview(req) {
+  return ENABLE && header(req, 'x-omni-local-sample-review') === '1';
+}
+
+function hasProof(req) {
+  return !!(memberSession(req) || googleToken(req) || localSampleReview(req));
+}
+
+function isLocalSteward(req) {
+  if (localSampleReview(req)) return true;
+  const role = header(req, 'x-omni-local-steward-role');
+  // Role headers from the browser are ignored. Steward proof must be a real credential
+  // checked by the live backend. This local mock only opens for labeled sample review
+  // or when a later local backend proxy is added. A display-only session is never proof.
+  if (role) return false;
+  return false;
 }
 
 const server = http.createServer(function (req, res) {
@@ -79,8 +121,55 @@ const server = http.createServer(function (req, res) {
     return;
   }
 
-  if (pathname.indexOf('/local-preview/') === 0) {
+  if (pathname === '/api/membership-preview/status') {
     if (!ENABLE) {
+      sendJson(res, 404, { detail: 'Not Found' });
+      return;
+    }
+    sendJson(res, 200, {
+      ok: true,
+      preview: true,
+      sample: true,
+      flag: 'OMNI_MEMBERSHIP_PREVIEW',
+      local_mock: true,
+    });
+    return;
+  }
+
+  if (pathname === '/api/membership-preview/admin/ledger') {
+    if (!ENABLE) {
+      sendJson(res, 404, { detail: 'Not Found' });
+      return;
+    }
+    if (!isLocalSteward(req)) {
+      sendJson(res, 401, { detail: 'Steward authorization required' });
+      return;
+    }
+    sendJson(res, 200, readFixture('ledger.json'));
+    return;
+  }
+
+  if (pathname === '/api/membership-preview/me/usage') {
+    if (!ENABLE) {
+      sendJson(res, 404, { detail: 'Not Found' });
+      return;
+    }
+    if (!hasProof(req) || (!memberSession(req) && !googleToken(req) && !localSampleReview(req))) {
+      sendJson(res, 401, { detail: 'Sign-in required' });
+      return;
+    }
+    const usage = readFixture('usage.json');
+    sendJson(res, 200, usage.prev_ben);
+    return;
+  }
+
+  if (pathname.indexOf('/api/membership-preview') === 0) {
+    sendJson(res, ENABLE ? 401 : 404, { detail: ENABLE ? 'Steward authorization required' : 'Not Found' });
+    return;
+  }
+
+  if (pathname.indexOf('/local-preview/') === 0) {
+    if (!ENABLE || !localSampleReview(req)) {
       send(res, 404, 'Not Found');
       return;
     }

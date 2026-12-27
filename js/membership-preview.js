@@ -2,6 +2,7 @@
  * OMNI Exchange membership preview (flagged).
  * Default: off. When off, existing pages stay unchanged and preview pages show not found.
  * Never embeds admin secrets or sample session tokens.
+ * Display-only kingdom sessions cannot open the ledger.
  * Never sends preview writes to the live backend.
  */
 (function (factory) {
@@ -27,9 +28,10 @@
   var HUB_STEWARD_LOGIN =
     'https://onemissionnetworkandinstitute.org/login.html?admin=1&redirect=' +
     encodeURIComponent('/MasterPuzzlerCmdCntr.html');
-  var LOCAL_LEDGER_URL = '/local-preview/ledger.json';
-  var LOCAL_USAGE_URL = '/local-preview/usage.json';
-  var LOCAL_MEMBERS_URL = '/local-preview/members.json';
+  var LIVE_API = 'https://onemission-omni-chat.azurewebsites.net';
+  var MEMBER_SESSION_KEY = 'omni_member_session_v1';
+  var GOOGLE_SESSION_KEY = 'omni_google_session_v1';
+  var LOCAL_REVIEW_KEY = 'omni_local_sample_review';
   var SAMPLE_MEMBER_KEY = 'omni_preview_sample_member';
 
   function truthy(v) {
@@ -56,7 +58,15 @@
     return false;
   }
 
-  function readSession(storage) {
+  function safeStorage(kind) {
+    try {
+      return kind === 'session' ? window.sessionStorage : window.localStorage;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function readDisplaySession(storage) {
     storage = storage || safeStorage();
     if (typeof window !== 'undefined' && window.OmniKingdomAuth && window.OmniKingdomAuth.readSession) {
       return window.OmniKingdomAuth.readSession(storage);
@@ -79,12 +89,72 @@
     }
   }
 
-  function safeStorage() {
-    try {
-      return window.localStorage;
-    } catch (e) {
-      return null;
+  function readMemberSession(env) {
+    env = env || {};
+    var stores = [env.sessionStorage || safeStorage('session'), env.localStorage || safeStorage()];
+    for (var i = 0; i < stores.length; i++) {
+      if (!stores[i]) continue;
+      try {
+        var t = String(stores[i].getItem(MEMBER_SESSION_KEY) || '').trim();
+        if (t) return t;
+      } catch (e) {}
     }
+    return '';
+  }
+
+  function parseJwtExpMs(token) {
+    try {
+      var part = String(token || '').split('.')[1] || '';
+      var json = JSON.parse(decodeURIComponent(escape(atob(part.replace(/-/g, '+').replace(/_/g, '/')))));
+      return Number(json.exp || 0) * 1000;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function readGoogleIdToken(env) {
+    env = env || {};
+    var stores = [env.localStorage || safeStorage(), env.sessionStorage || safeStorage('session')];
+    var keys = ['omni_auth', GOOGLE_SESSION_KEY, 'omni_google_session'];
+    for (var s = 0; s < stores.length; s++) {
+      if (!stores[s]) continue;
+      for (var k = 0; k < keys.length; k++) {
+        try {
+          var raw = stores[s].getItem(keys[k]);
+          if (!raw) continue;
+          var data = JSON.parse(raw);
+          var tok = data && (data.idToken || data.id_token || data.credential);
+          if (!tok) continue;
+          var exp = parseJwtExpMs(tok);
+          if (exp && Date.now() > exp - 30000) continue;
+          return String(tok);
+        } catch (e) {}
+      }
+    }
+    return '';
+  }
+
+  function stewardCredentials(env) {
+    var member = readMemberSession(env);
+    var google = readGoogleIdToken(env);
+    return {
+      memberSession: member,
+      googleIdToken: google,
+      present: !!(member || google),
+    };
+  }
+
+  function displaySessionCannotOpenLedger(env) {
+    var creds = stewardCredentials(env);
+    return !creds.present;
+  }
+
+  function apiBase(env) {
+    env = env || {};
+    var loc = env.location || (typeof window !== 'undefined' ? window.location : {}) || {};
+    if (env.forceLocalMock) return '';
+    if (isLocalHost(loc.hostname) && env.localSampleReview) return '';
+    return LIVE_API;
   }
 
   function signInHref() {
@@ -124,24 +194,42 @@
       '.omp-tabs button{min-height:44px;padding:.4rem .8rem;border-radius:999px;border:1px solid rgba(196,163,90,.3);background:transparent;color:#8b9aab;cursor:pointer;}' +
       '.omp-tabs button[aria-selected="true"]{color:#e8e4d9;border-color:rgba(196,163,90,.75);background:rgba(196,163,90,.12);}' +
       '.omp-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}' +
-      '.omp-table{width:100%;min-width:40rem;border-collapse:collapse;font-size:.85rem;}' +
+      '.omp-table{width:100%;border-collapse:collapse;font-size:.85rem;}' +
       '.omp-table th,.omp-table td{padding:.55rem .45rem;border-bottom:1px solid rgba(255,255,255,.06);text-align:left;vertical-align:top;}' +
       '.omp-table th{color:#c4a35a;font-weight:600;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;}' +
       '.omp-muted{color:#8b9aab;}' +
       '.omp-grid{display:grid;gap:.75rem;}' +
-      '@media (min-width:768px){.omp-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr));}.omp-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr));}}' +
+      '.omp-cards{display:grid;gap:.75rem;}' +
+      '.omp-card{border:1px solid rgba(196,163,90,.16);border-radius:.9rem;padding:.85rem .95rem;background:rgba(10,15,20,.55);}' +
+      '.omp-card dl{display:grid;grid-template-columns:7.2rem 1fr;gap:.35rem .6rem;margin:0;}' +
+      '.omp-card dt{color:#c4a35a;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;}' +
+      '.omp-card dd{margin:0;color:#e8e4d9;overflow-wrap:anywhere;}' +
+      '.omp-desktop-only{display:none;}' +
+      '@media (min-width:768px){' +
+      '.omp-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr));}' +
+      '.omp-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr));}' +
+      '.omp-cards{display:none;}' +
+      '.omp-desktop-only{display:block;}' +
+      '}' +
       '.omp-stat{border:1px solid rgba(196,163,90,.12);border-radius:1rem;padding:1rem;background:rgba(14,20,26,.85);}' +
       '.omp-stat .n{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.6rem;color:#e8e4d9;}' +
       '.omp-hidden{display:none !important;}' +
       'a[data-omni-preview-link]{color:rgba(139,154,171,.85);text-decoration:none;}' +
-      'a[data-omni-preview-link]:hover{color:#e8e4d9;}';
+      'a[data-omni-preview-link]:hover{color:#e8e4d9;}' +
+      '@media (max-width:767px){' +
+      'header[data-site-chrome] .net-bar{gap:.4rem;align-items:center;}' +
+      'header[data-site-chrome] .net-brand{flex:1 1 auto;min-width:0;max-width:calc(100% - 12.25rem);}' +
+      'header[data-site-chrome] .net-title,header[data-site-chrome] .net-sub{max-width:100%;}' +
+      'header[data-site-chrome] .net-actions{flex:0 0 auto;gap:.35rem;}' +
+      'header[data-site-chrome] .net-nav-desktop{flex-wrap:nowrap;}' +
+      'header[data-site-chrome] a[data-omni-preview-link]{display:none !important;}' +
+      '}';
     doc.head.appendChild(s);
   }
 
   function injectNav(doc) {
     if (!doc || !flagEnabled()) return;
     ensurePreviewCss(doc);
-    var session = readSession();
     var hosts = [];
     var desktop = doc.querySelector('header .net-nav-desktop');
     var mobile = doc.querySelector('#net-mobile-menu');
@@ -157,6 +245,7 @@
       ledger.setAttribute('data-omni-preview-link', 'ledger');
       ledger.href = 'ledger.html';
       ledger.textContent = 'Ledger';
+      ledger.setAttribute('title', 'Steward ledger — existing steward sign-in required');
       var auth = host.querySelector('[data-omni-kingdom-auth]');
       if (auth) {
         host.insertBefore(usage, auth);
@@ -164,9 +253,6 @@
       } else {
         host.appendChild(usage);
         host.appendChild(ledger);
-      }
-      if (!session) {
-        ledger.setAttribute('title', 'Steward ledger — sign in with the existing steward login');
       }
     });
   }
@@ -199,43 +285,118 @@
     showNotFound(main);
   }
 
+  function localSampleReviewOn() {
+    try {
+      return sessionStorage.getItem(LOCAL_REVIEW_KEY) === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setLocalSampleReview(on) {
+    try {
+      if (on) sessionStorage.setItem(LOCAL_REVIEW_KEY, '1');
+      else sessionStorage.removeItem(LOCAL_REVIEW_KEY);
+    } catch (e) {}
+  }
+
   function gateHtml(kind) {
     var title = kind === 'ledger' ? 'Steward ledger' : 'My usage';
     var extra =
       kind === 'ledger'
-        ? '<p class="mt-4 text-sm text-mist/80">The steward ledger stays behind the existing steward sign-in on One Mission. Member Sign in on this site is not steward access.</p>' +
+        ? '<p class="mt-4 text-sm text-mist/80">The steward ledger stays behind the existing steward sign-in. A display-only Exchange session cannot open it. Ordinary members cannot open it.</p>' +
           '<p class="mt-4"><a class="gloss" href="' +
           esc(HUB_STEWARD_LOGIN) +
           '">Open existing steward sign-in</a></p>'
         : '<p class="mt-4 text-sm text-mist/80">Members see only their own shared membership and usage view on the hub Profile.</p>';
+    var local =
+      kind === 'ledger' && isLocalHost(window.location.hostname)
+        ? '<p class="mt-5"><button type="button" class="gloss" data-omni-local-sample-review style="background:none;border:0;padding:0;cursor:pointer;font:inherit;">Open labeled local sample-data review</button></p>' +
+          '<p class="mt-2 text-sm omp-muted">Local review uses fictional sample data only. It is not steward authorization and does not use a display-only session as proof.</p>'
+        : '';
     return (
       '<div class="panel rounded-2xl p-7">' +
       '<p class="omp-kicker mb-3">Private preview</p>' +
       '<h2 class="font-display text-2xl text-parchment font-semibold">' +
       esc(title) +
       '</h2>' +
-      '<p class="mt-3 text-mist leading-relaxed">Sign in with the existing One Mission sign-in to continue. This preview uses fictional sample data only.</p>' +
+      '<p class="mt-3 text-mist leading-relaxed">Sign in with the existing One Mission steward sign-in to continue. Signed-out visitors and ordinary members cannot read this ledger.</p>' +
       extra +
       '<p class="mt-5"><a class="gloss" data-omni-preview-signin href="' +
       esc(signInHref()) +
       '">Sign in</a></p>' +
+      local +
       '</div>'
     );
   }
 
-  function fetchJson(url) {
-    return fetch(url, { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } }).then(
-      function (res) {
-        if (!res.ok) throw new Error(String(res.status));
-        return res.json();
-      }
+  function authHeaders(opts) {
+    opts = opts || {};
+    var headers = { Accept: 'application/json' };
+    var creds = stewardCredentials();
+    if (creds.memberSession) {
+      headers.Authorization = 'Bearer ' + creds.memberSession;
+      headers['X-OMNI-Member-Session'] = creds.memberSession;
+    }
+    if (creds.googleIdToken) headers['X-OMNI-Google-ID-Token'] = creds.googleIdToken;
+    if (opts.localSampleReview) headers['X-OMNI-Local-Sample-Review'] = '1';
+    return headers;
+  }
+
+  function fetchJson(url, opts) {
+    return fetch(url, {
+      credentials: 'omit',
+      cache: 'no-store',
+      headers: authHeaders(opts),
+    }).then(function (res) {
+      return res.json().catch(function () {
+        return {};
+      }).then(function (data) {
+        return { ok: res.ok, status: res.status, data: data };
+      });
+    });
+  }
+
+  function fieldList(pairs) {
+    return (
+      '<dl>' +
+      pairs
+        .map(function (p) {
+          return '<dt>' + esc(p[0]) + '</dt><dd>' + esc(p[1]) + '</dd>';
+        })
+        .join('') +
+      '</dl>'
     );
   }
 
-  function entryRows(entries) {
+  function entryCards(entries) {
     if (!entries || !entries.length) return '<p class="omp-muted">No sample rows in this view.</p>';
     return (
-      '<div class="omp-table-wrap"><table class="omp-table"><thead><tr><th>Entry</th><th>When</th><th>Member</th><th>Memo</th><th>Debit</th><th>Credit</th></tr></thead><tbody>' +
+      '<div class="omp-cards">' +
+      entries
+        .map(function (e) {
+          return (
+            '<article class="omp-card">' +
+            fieldList([
+              ['Entry', e.entry_id || '—'],
+              ['When', e.at || '—'],
+              ['Member', e.member_id || '—'],
+              ['Memo', e.memo || '—'],
+              ['Debit', money(e.debit_cents)],
+              ['Credit', money(e.credit_cents)],
+            ]) +
+            '</article>'
+          );
+        })
+        .join('') +
+      '</div>'
+    );
+  }
+
+  function entryTable(entries) {
+    if (!entries || !entries.length) return '<p class="omp-muted">No sample rows in this view.</p>';
+    return (
+      '<div class="omp-table-wrap omp-desktop-only"><table class="omp-table"><thead><tr><th>Entry</th><th>When</th><th>Member</th><th>Memo</th><th>Debit</th><th>Credit</th></tr></thead><tbody>' +
       entries
         .map(function (e) {
           return (
@@ -259,7 +420,11 @@
     );
   }
 
-  function renderLedger(host, data) {
+  function entryRows(entries) {
+    return entryCards(entries) + entryTable(entries);
+  }
+
+  function renderLedger(host, data, sourceLabel) {
     var tb = data.trial_balance || {};
     var costs = data.costs_by_provider || {};
     var rounding = data.rounding || {};
@@ -289,7 +454,26 @@
         id: 'usage',
         label: 'Usage',
         html:
-          '<div class="omp-table-wrap"><table class="omp-table"><thead><tr><th>Member</th><th>Kind</th><th>Provider</th><th>Measured</th><th>Rounding</th><th>Equivalent</th><th>Funding</th></tr></thead><tbody>' +
+          '<div class="omp-cards">' +
+          (data.usage || [])
+            .map(function (u) {
+              return (
+                '<article class="omp-card">' +
+                fieldList([
+                  ['Member', u.member_id],
+                  ['Kind', u.kind],
+                  ['Provider', u.provider],
+                  ['Measured', money(u.measured_cost_cents)],
+                  ['Rounding', money(u.rounding_cents)],
+                  ['Equivalent', money(u.equivalent_cost_cents) + ' Estimated'],
+                  ['Funding', u.funding || '—'],
+                ]) +
+                '</article>'
+              );
+            })
+            .join('') +
+          '</div>' +
+          '<div class="omp-table-wrap omp-desktop-only"><table class="omp-table"><thead><tr><th>Member</th><th>Kind</th><th>Provider</th><th>Measured</th><th>Rounding</th><th>Equivalent</th><th>Funding</th></tr></thead><tbody>' +
           (data.usage || [])
             .map(function (u) {
               return (
@@ -326,7 +510,25 @@
         id: 'free',
         label: 'Free-level status',
         html:
-          '<div class="omp-table-wrap"><table class="omp-table"><thead><tr><th>Member</th><th>Plan</th><th>Status</th><th>Free ends</th><th>Allowance left</th><th>Metered</th></tr></thead><tbody>' +
+          '<div class="omp-cards">' +
+          (data.free_level_status || [])
+            .map(function (m) {
+              return (
+                '<article class="omp-card">' +
+                fieldList([
+                  ['Member', m.display_name || m.member_id],
+                  ['Plan', m.plan || '—'],
+                  ['Status', m.plan_status || '—'],
+                  ['Free ends', m.free_ends_at || '—'],
+                  ['Allowance left', money(m.free_allowance_remaining_cents)],
+                  ['Metered', m.metered_usage_allowed ? 'allowed' : 'restricted'],
+                ]) +
+                '</article>'
+              );
+            })
+            .join('') +
+          '</div>' +
+          '<div class="omp-table-wrap omp-desktop-only"><table class="omp-table"><thead><tr><th>Member</th><th>Plan</th><th>Status</th><th>Free ends</th><th>Allowance left</th><th>Metered</th></tr></thead><tbody>' +
           (data.free_level_status || [])
             .map(function (m) {
               return (
@@ -365,7 +567,22 @@
         html:
           (data.reconciliation_exceptions || []).length === 0
             ? '<p class="omp-muted">No sample exceptions.</p>'
-            : '<div class="omp-table-wrap"><table class="omp-table"><thead><tr><th>Kind</th><th>Member</th><th>Detail</th></tr></thead><tbody>' +
+            : '<div class="omp-cards">' +
+              data.reconciliation_exceptions
+                .map(function (x) {
+                  return (
+                    '<article class="omp-card">' +
+                    fieldList([
+                      ['Kind', x.kind],
+                      ['Member', x.member_id || '—'],
+                      ['Detail', x.detail || '—'],
+                    ]) +
+                    '</article>'
+                  );
+                })
+                .join('') +
+              '</div>' +
+              '<div class="omp-table-wrap omp-desktop-only"><table class="omp-table"><thead><tr><th>Kind</th><th>Member</th><th>Detail</th></tr></thead><tbody>' +
               data.reconciliation_exceptions
                 .map(function (x) {
                   return (
@@ -392,7 +609,24 @@
           ' · credit ' +
           esc(money(tb.total_credit_cents)) +
           '</p>' +
-          '<div class="omp-table-wrap"><table class="omp-table"><thead><tr><th>Account</th><th>Name</th><th>Debit</th><th>Credit</th><th>Net</th></tr></thead><tbody>' +
+          '<div class="omp-cards">' +
+          (tb.accounts || [])
+            .map(function (a) {
+              return (
+                '<article class="omp-card">' +
+                fieldList([
+                  ['Account', a.account],
+                  ['Name', a.name],
+                  ['Debit', money(a.debit_cents)],
+                  ['Credit', money(a.credit_cents)],
+                  ['Net', money(a.net_cents)],
+                ]) +
+                '</article>'
+              );
+            })
+            .join('') +
+          '</div>' +
+          '<div class="omp-table-wrap omp-desktop-only"><table class="omp-table"><thead><tr><th>Account</th><th>Name</th><th>Debit</th><th>Credit</th><th>Net</th></tr></thead><tbody>' +
           (tb.accounts || [])
             .map(function (a) {
               return (
@@ -415,7 +649,9 @@
     ];
 
     host.innerHTML =
-      '<div class="omp-banner"><strong>FICTIONAL SAMPLE DATA</strong> — private steward ledger preview. Not live money, not Stripe, not production members. OMNI is a tracking label only.</div>' +
+      '<div class="omp-banner"><strong>FICTIONAL SAMPLE DATA</strong> — ' +
+      esc(sourceLabel || 'private steward ledger preview') +
+      '. Not live money, not Stripe, not production members. OMNI is a tracking label only.</div>' +
       '<div class="omp-tabs" role="tablist">' +
       views
         .map(function (v, i) {
@@ -541,6 +777,23 @@
     }
   }
 
+  function bindLocalReview(host) {
+    var btn = host.querySelector('[data-omni-local-sample-review]');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      setLocalSampleReview(true);
+      mountLedger(host);
+    });
+  }
+
+  function showLedgerGate(host, message) {
+    host.innerHTML = gateHtml('ledger');
+    if (message) {
+      host.insertAdjacentHTML('afterbegin', '<p class="omp-banner">' + esc(message) + '</p>');
+    }
+    bindLocalReview(host);
+  }
+
   function mountLedger(host) {
     if (!host) return;
     ensurePreviewCss(document);
@@ -548,18 +801,37 @@
       showNotFound(host);
       return;
     }
-    if (!readSession()) {
-      host.innerHTML = gateHtml('ledger');
+    var creds = stewardCredentials();
+    var localReview = isLocalHost(window.location.hostname) && localSampleReviewOn();
+    if (!creds.present && !localReview) {
+      showLedgerGate(host);
       return;
     }
-    host.innerHTML = '<p class="omp-muted">Loading fictional sample ledger…</p>';
-    fetchJson(LOCAL_LEDGER_URL)
-      .then(function (data) {
-        renderLedger(host, data || {});
+    host.innerHTML = '<p class="omp-muted">Checking steward access…</p>';
+    var url =
+      apiBase({ localSampleReview: localReview && !creds.present }) +
+      '/api/membership-preview/admin/ledger';
+    fetchJson(url, { localSampleReview: localReview && !creds.present })
+      .then(function (res) {
+        if (res.status === 401 || res.status === 403) {
+          setLocalSampleReview(false);
+          showLedgerGate(host, 'Steward authorization required. Display-only sessions and ordinary members cannot open the ledger.');
+          return;
+        }
+        if (!res.ok) {
+          showLedgerGate(host, 'Ledger unavailable (' + res.status + ').');
+          return;
+        }
+        renderLedger(
+          host,
+          res.data || {},
+          localReview && !creds.present
+            ? 'labeled local sample-data review'
+            : 'steward ledger from the membership preview backend'
+        );
       })
       .catch(function () {
-        host.innerHTML =
-          '<div class="omp-banner"><strong>FICTIONAL SAMPLE DATA</strong> could not be loaded. Start the local review server. This page never calls the live backend and never sends preview writes.</div>';
+        showLedgerGate(host, 'Could not reach the membership preview backend. The ledger stays closed.');
       });
   }
 
@@ -578,7 +850,9 @@
       showNotFound(host);
       return;
     }
-    if (!readSession()) {
+    var creds = stewardCredentials();
+    var localReview = isLocalHost(window.location.hostname) && localSampleReviewOn();
+    if (!creds.present && !readDisplaySession() && !localReview) {
       host.innerHTML =
         gateHtml('usage') +
         '<p class="mt-5"><a class="gloss" href="' +
@@ -586,11 +860,51 @@
         '">Open shared hub My usage</a></p>';
       return;
     }
+    if (creds.present) {
+      host.innerHTML = '<p class="omp-muted">Loading your usage…</p>';
+      fetchJson(LIVE_API + '/api/membership-preview/me/usage')
+        .then(function (res) {
+          if (!res.ok) throw new Error(String(res.status));
+          renderUsage(host, res.data || {}, []);
+        })
+        .catch(function () {
+          host.innerHTML =
+            '<div class="omp-banner">Could not load your usage. Open <a class="gloss" href="' +
+            esc(HUB_USAGE_URL) +
+            '">hub Profile · My usage</a>.</div>';
+        });
+      return;
+    }
+    if (!localReview) {
+      host.innerHTML =
+        '<div class="panel rounded-2xl p-7">' +
+        '<p class="omp-kicker mb-3">Member usage</p>' +
+        '<p class="text-mist leading-relaxed">A display-only Exchange session cannot prove identity to the preview API. Open the shared hub view after signing in there.</p>' +
+        '<p class="mt-4"><a class="gloss" href="' +
+        esc(HUB_USAGE_URL) +
+        '">Open hub Profile · My usage</a></p>' +
+        (isLocalHost(window.location.hostname)
+          ? '<p class="mt-5"><button type="button" class="gloss" data-omni-local-sample-review style="background:none;border:0;padding:0;cursor:pointer;font:inherit;">Open labeled local sample-data review</button></p>'
+          : '') +
+        '</div>';
+      var btn = host.querySelector('[data-omni-local-sample-review]');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          setLocalSampleReview(true);
+          mountUsage(host);
+        });
+      }
+      return;
+    }
     host.innerHTML = '<p class="omp-muted">Loading fictional sample usage…</p>';
-    Promise.all([fetchJson(LOCAL_USAGE_URL), fetchJson(LOCAL_MEMBERS_URL)])
+    Promise.all([
+      fetchJson('/local-preview/usage.json', { localSampleReview: true }),
+      fetchJson('/local-preview/members.json', { localSampleReview: true }),
+    ])
       .then(function (pair) {
-        var usage = pair[0] || {};
-        var members = (pair[1] && pair[1].members) || [];
+        if (!pair[0].ok || !pair[1].ok) throw new Error('denied');
+        var usage = pair[0].data || {};
+        var members = (pair[1].data && pair[1].data.members) || [];
         var id = selectedSampleMember();
         var payload = usage[id] || usage.prev_ben;
         if (!payload) throw new Error('missing sample');
@@ -641,8 +955,11 @@
     FLAG_NAME: FLAG_NAME,
     HUB_USAGE_URL: HUB_USAGE_URL,
     HUB_STEWARD_LOGIN: HUB_STEWARD_LOGIN,
+    LIVE_API: LIVE_API,
     flagEnabled: flagEnabled,
     isLocalHost: isLocalHost,
+    stewardCredentials: stewardCredentials,
+    displaySessionCannotOpenLedger: displaySessionCannotOpenLedger,
     injectNav: injectNav,
     mountLedger: mountLedger,
     mountUsage: mountUsage,
